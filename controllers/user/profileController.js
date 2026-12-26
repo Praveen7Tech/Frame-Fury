@@ -78,7 +78,7 @@ const forgetPassPage = async (req, res) => {
     try {
         res.page("forget-pass-emailVerify")
     } catch (error) {
-        res.page("/login")
+        res.redirect("/login")
     }
 }
 

@@ -95,7 +95,9 @@ const signup = async (req, res) => {
     try {
         const { name, phone, email, password, cPassword, referalCode } = req.body;
 
-        if (!codes.validPassword(password) || password !== cPassword) {
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || typeof name!=='string' || !name.trim() || !/^\d{10}$/.test(phone)) return res.page('signup',{message:'Check your name, email and ten-digit phone number'})
+        if (!codes.validPassword(password)) return res.page('signup',{message:'Use at least eight characters with a letter and number, up to 72 bytes'})
+        if (password !== cPassword) {
             return res.page("signup", { message: "Password do not match" })
         }
 
@@ -109,7 +111,7 @@ const signup = async (req, res) => {
 
         const emailSend = await sendVerificationEmail(email, otp);
         if (!emailSend) {
-            return res.json("email error")
+            return res.page('signup',{message:'Could not send email. Please try again.'})
         }
 
         if (referalCode) {

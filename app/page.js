@@ -1,3 +1,4 @@
+import Auth from './Auth'
 import Detail from './Detail'
 import Catalogue from './Catalogue'
 import {Home} from './gallery'
@@ -22,6 +23,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["login","signup","verify-otp","forget-pass-emailVerify","forgotPass-otpVerify","reset-password","change-password","verify-pass-otp","new-password","admin-login"].includes(page.view))return <Auth view={page.view} csrf={page.csrf} message={page.data.message}/>
   if (["product-details"].includes(page.view))return <Detail data={page.data}/>
   if (["shopping-page"].includes(page.view))return <Catalogue page={page}/>
   if (["home"].includes(page.view))return <Home data={page.data}/>
