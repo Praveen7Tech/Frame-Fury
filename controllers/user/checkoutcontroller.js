@@ -236,7 +236,8 @@ const verifyRazorPayOrder = async (req, res) => {
     console.log("body-", req.body)
     const userId = req.session.user;
 
-    const existingOrder = await Order.findById(id)
+    const existingOrder = id && await Order.findOne({ _id: id, userId: req.user._id })
+    if (id && !existingOrder) return res.sendStatus(404)
     console.log("existing:", existingOrder)
 
     //checking if there is any failed order based on this id proceed that

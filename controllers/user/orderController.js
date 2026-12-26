@@ -10,11 +10,12 @@ const orderDetails = async (req, res) => {
     try {
         const user = req.session.user
         const orderId = req.params.orderId;
-        const order = await Order.findById(orderId)
+        const order = await Order.findOne({ _id: orderId, userId: req.user._id })
             .populate("items.productId", "productName productImage").exec();
         console.log("orrrd", order)
 
 
+        if (!order) return res.sendStatus(404)
         res.render("order-details", { user, order })
     } catch (error) {
         console.error("Error in showing order details", error);
@@ -28,7 +29,8 @@ const orderCancel = async (req, res) => {
         const orderId = req.params.orderId;
         const { cancelReason } = req.body;
         const userId = req.session.user;
-        const order = await Order.findById(orderId);
+        const order = await Order.findOne({ _id: orderId, userId: req.user._id });
+        if (!order) return res.sendStatus(404)
         const wallet = await Wallet.findOne({ userId })
         console.log("wallet : ", wallet);
 
@@ -83,7 +85,8 @@ const ReturnOrder = async (req, res) => {
         const orderId = req.params.orderId;
         const userId = req.session.user
         console.log("od id", orderId)
-        const order = await Order.findById(orderId)
+        const order = await Order.findOne({ _id: orderId, userId: req.user._id })
+        if (!order) return res.sendStatus(404)
         const wallet = await Wallet.findOne({ userId })
 
         const deliverDate = order.deleiverdDate;

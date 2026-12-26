@@ -325,9 +325,9 @@ const editAddress = async (req, res) => {
     try {
         const addressId = req.query.id;
         const user = req.session.user;
-        const userAddress = await Address.findOne({ "address._id": addressId });
+        const userAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
-        const currentAddress = userAddress.address.find(address => address._id.toString() === addressId);
+        const currentAddress = userAddress?.address.find(address => address._id.toString() === addressId);
 
         if (!currentAddress) {
             return res.status(STATUS_CODE.NOT_FOUND).send(MESSAGES.ADDRESS_NOT_FOUND)
@@ -350,13 +350,13 @@ const updateAddress = async (req, res) => {
         const addressId = req.query.id;
         const user = req.session.user;
 
-        const findAddress = await Address.findOne({ "address._id": addressId });
+        const findAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
         if (!findAddress) {
             return res.redirect("/pageNotFound")
         }
         await Address.updateOne(
-            { "address._id": addressId },
+            { userId: req.user._id, "address._id": addressId },
             {
                 $set: {
                     "address.$": {
@@ -384,7 +384,7 @@ const updateAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
     try {
         const addressId = req.query.id
-        const findAddress = await Address.findOne({ "address._id": addressId });
+        const findAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
         if (!findAddress) {
             return res.status(STATUS_CODE.NOT_FOUND).json({
@@ -393,7 +393,7 @@ const deleteAddress = async (req, res) => {
             });
         }
 
-        await Address.updateOne({ "address._id": addressId },
+        await Address.updateOne({ userId: req.user._id, "address._id": addressId },
             { $pull: { address: { _id: addressId } } }
         )
         res.status(STATUS_CODE.OK).json({ success: true });

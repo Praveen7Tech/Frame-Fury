@@ -55,6 +55,25 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await staff('/admin/login', admin)).success, true)
   })
 
+  await t.test('S2 isolate orders, address book, cart and payment retries by buyer', async () => {
+    await shop('/addToCart', line)
+    await shop('/placeOrder', order)
+    const saved = await Order.findOne()
+    const other = browser()
+    const email = 'second@example.invalid'
+    await User.create({ name: 'Second', email, password })
+    await other('/login', { ...buyer, email }, '/')
+    for (const route of ['/orderDetails/' + saved.id, '/editAddress?id=' + selectedAddress]) await other(route, undefined, 404)
+    await other('/deleteAddress?id=' + selectedAddress, undefined, 404, del)
+    await other('/editAddress?id=' + selectedAddress, address, '/pageNotFound')
+    await other('/orderCancel/' + saved.id, {}, 404)
+    await other('/ReturnOrder/' + saved.id, {}, 404)
+    await other('/verifyRazorPayOrder', { id: saved.id }, 404)
+    await other('/addToCart', line)
+    assert.equal((await cart()).items.length, 0)
+    assert.equal((await Order.findById(saved.id)).orderStatus, 'Pending')
+  })
+
   await t.test('U01 U12 A01 • guest guards, returnTo, blocked sessions and logout', async () => {
     const guest = browser()
     await guest('/admin/users', undefined, '/admin/login')
