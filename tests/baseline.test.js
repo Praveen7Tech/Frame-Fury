@@ -228,6 +228,7 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await shop('/removeFromWishList?productId=' + item.id, undefined, 200, del)).wishListCount, 0)
     for (let i = 0; i < 5; i++) assert.equal((await shop('/addToCart', line)).cartCount, 1)
     await shop('/addToCart', line, 400)
+    await shop('/updateCartQuantity', { ...line, quantity: -1 }, 400)
     assert.equal(await stock(), 5)
     assert.match(await shop('/cart'), /Amber Road/)
     await shop('/updateCartQuantity', { ...line, quantity: 6 }, 400)
@@ -264,6 +265,7 @@ test('FrameFury Express baseline', async t => {
     }
     await shop('/orderCancel/' + saved.id, { cancelReason: 'Changed mind' })
     const cancelled = await Order.findById(saved.id)
+    await shop('/orderCancel/' + saved.id, {}, 400)
     assert.equal(cancelled.orderStatus, 'Cancelled')
     assert.equal(cancelled.cancelReason, 'Changed mind')
     assert.equal(await stock(), 10)
@@ -475,7 +477,7 @@ test('FrameFury Express baseline', async t => {
       const current = await Order.findById(id)
       assert.equal(current.orderStatus, status)
       if (status === 'Shipped') {
-        assert.ok(current.deleiverdDate)
+        assert.equal(current.deleiverdDate,null)
         await shop('/orderCancel/' + id, { cancelReason: 'Too late' }, 400)
       }
     }
@@ -485,7 +487,9 @@ test('FrameFury Express baseline', async t => {
     await shop('/ReturnOrder/' + id, {})
     await eventually(async () => (await wallet()).balance, 800)
     assert.equal((await Order.findById(id)).orderStatus, 'Returned')
-    assert.equal(await stock(), 9)
+    await shop('/ReturnOrder/' + id, {}, 400)
+    assert.equal((await wallet()).balance,800)
+    assert.equal(await stock(), 10)
   })
 
   await t.test('A02 A11 • dashboard quantities, sales totals and date filters', async () => {

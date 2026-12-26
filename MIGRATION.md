@@ -348,3 +348,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S11 Upgrade MongoDB client group and isolate replica set tests · production build passed, 23 Node tests passed including parent.
 - [x] S3 Verify Razorpay wallet credits and deduplicate settlements · production build passed, 23 Node tests passed including parent.
 - [x] S4 Price checkout on the server and bind captured payments to orders · production build passed, 23 Node tests passed including parent.
+- [x] S5 Guard stock reservation order transitions and refunds atomically · production build passed, 23 Node tests passed including parent.

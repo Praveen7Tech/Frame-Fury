@@ -74,51 +74,17 @@ const EditStatusPage = async (req, res) => {
     }
 }
 
-const orderStatuses = {
-    Pending: ["Confirmed", "Cancelled"],
-    Confirmed: ["Shipped", "Cancelled"],
-    Shipped: ["Deliverd"],
-    Deliverd: [],
-    Cancelled: []
+const {transitions:orderStatuses,changeStatus} = require('../../services/transitions')
+async function EditStatus(req,res,next) {
+  try {
+    if (req.params.orderId!==req.body.orderId || req.body.status==='Returned') return res.sendStatus(400)
+    await changeStatus({_id:req.params.orderId},req.body.status)
+    res.redirect('/admin/orderList')
+  } catch (error) {
+    if(error.publicStatus) return res.status(error.publicStatus).send(error.message)
+    next(error)
+  }
 }
-
-const EditStatus = async (req, res) => {
-    try {
-        const { orderId, status } = req.body;
-        const order = await Order.findById(orderId);
-
-        console.log("order id : ", orderId);
-        console.log("status : ", status);
-
-        const currentStatus = order.orderStatus;
-        const newStatus = orderStatuses[currentStatus];
-
-        if (!newStatus) {
-            return res.status(400).send(`Not possible to change the status from ${currentStatus}, to ${status}`)
-        }
-
-
-        order.orderStatus = status;
-        await order.save();
-
-        if (order.orderStatus === "Shipped") {
-            order.deleiverdDate = Date.now()
-
-            await order.save()
-        }
-
-        res.redirect("/admin/orderList")
-    } catch (error) {
-        console.error("Error in updating order status.", error);
-        res.redirect("/admin/pageerror")
-    }
-}
-
-
-
-
-
-
 
 module.exports = {
     orderList,
