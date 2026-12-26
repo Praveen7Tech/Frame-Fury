@@ -170,7 +170,7 @@ const verifyOtp = async (req, res) => {
                     referralUser.referralPoint += 1000;
                     await referralUser.save()
 
-                    const refUserWallet = await Wallet.findOne({})
+                    const refUserWallet = await Wallet.findOne({ userId:referralUser._id })
                     if (refUserWallet) {
                         refUserWallet.balance += 1000;
                         await refUserWallet.save()

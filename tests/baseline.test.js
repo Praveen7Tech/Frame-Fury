@@ -105,6 +105,9 @@ test('FrameFury Express baseline', async t => {
 
   await t.test('U10 U11 • registration, referral, OTP resend, hash and wallet creation', async () => {
     const guest = browser()
+    await Wallet.deleteMany({})
+    const unrelated = await Wallet.create({userId:(await User.findOne({isAdmin:true}))._id,balance:7})
+    await Wallet.create({userId:user.id,balance:0})
     const { referralCode } = await shop('/GenerateReferral', { name: 'Alex' })
     assert.match(referralCode, /^ALEX-\d{4}$/)
     const data = { ...buyer, name: 'Sam', email: 'new@example.invalid', phone: address.altPhone,
@@ -120,6 +123,7 @@ test('FrameFury Express baseline', async t => {
     assert.ok(await bcrypt.compare(data.password, saved.password))
     assert.equal(saved.refferedCode, referralCode)
     assert.equal((await User.findById(user.id)).referralPoint, 1000)
+    assert.equal((await Wallet.findById(unrelated.id)).balance,7)
     assert.equal((await wallet()).balance, 1000)
     await guest('/login', data, '/')
     assert.equal((await Wallet.findOne({ userId: saved.id })).balance, 0)
