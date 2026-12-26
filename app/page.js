@@ -1,3 +1,4 @@
+import {Home} from './gallery'
 import Shell,{Heading} from './Shell'
 import Missing from './not-found'
 export const dynamic='force-dynamic'
@@ -19,6 +20,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["home"].includes(page.view))return <Home data={page.data}/>
   return <Info view={page.view}/>
 }
 export default function Page(){

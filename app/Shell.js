@@ -20,8 +20,8 @@ export default function Shell({page,children}){
       <div className="flex items-center gap-4 sm:gap-6">
         {admin ? <><span className="kicker">Admin</span>{page.view!=='admin-login'&&<Exit page={page}/>}</> : <>
           {customer && <a aria-label="Wallet" href="/wallet"><Wallet/></a>}
-          <a className="badge" href="/Wishlist" aria-label={'Wishlist '+wishListCount}><Heart/>{wishListCount>0&&<b>{wishListCount}</b>}</a>
-          <a className="badge" href="/cart" aria-label={'Cart '+cartCount}><ShoppingBag/>{cartCount>0&&<b>{cartCount}</b>}</a>
+          <a className="badge" href="/Wishlist" aria-label={'Wishlist '+wishListCount}><Heart/><b data-count="wish">{wishListCount||""}</b></a>
+          <a className="badge" href="/cart" aria-label={'Cart '+cartCount}><ShoppingBag/><b data-count="cart">{cartCount||""}</b></a>
           {customer?<details className="relative"><summary aria-label="Account"><UserRound/></summary><div className="popup"><a href="/userProfile">{customer}</a><a href="/userProfile#orders">Orders</a><Exit page={page}/></div></details>:<a className="signin" href="/login"><UserRound/><span className="hidden sm:inline">Sign in</span><span className="sr-only sm:hidden">Sign in</span></a>}
           <details className="lg:hidden relative"><summary aria-label="Menu"><Menu/></summary><nav className="popup"><Links page={page}/></nav></details>
         </>}

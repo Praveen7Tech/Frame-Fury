@@ -58,3 +58,21 @@ body { background:var(--color-carbon); color:var(--color-paper); font: 16px/1.6 
 @media(max-width:1050px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.bar{height:66px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.bar svg{width:19px}.wrap{width:92%}.wordmark{font-size:1rem}.tiles h3{font-size:1rem}.tiles .row{font-size:.86rem}.tiles{gap:.9rem}}
 }
+
+.hero{min-height:clamp(510px,43vw,720px);background:#000;position:relative;isolation:isolate;display:flex;align-items:center;padding:3rem 0 6rem;overflow:hidden;border-bottom:1px solid var(--line)}
+.car{position:absolute;inset:0 0 0 19%;background-size:cover;background-position:47% 66%;z-index:-1;animation:arrive .55s ease-out}
+.car::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#000,transparent 36%),linear-gradient(0deg,#000a,transparent 28%)}
+.car.poster{left:42%;background-position:78% center;background-size:auto 100%}
+@keyframes arrive{from{opacity:0;transform:scale(1.025)}}
+.hero h1{font-size:clamp(4rem,7.8vw,9rem);text-transform:uppercase;line-height:.9;font-style:italic;letter-spacing:-.065em}
+.hero em{color:var(--color-race)}
+.hero p:not(.kicker){max-width:33ch;margin:1.6rem 0}
+.chip,.round{border:1px solid #404248;min-height:40px;border-radius:40px;padding:.5rem 1rem;white-space:nowrap;font-size:.9rem}
+.chip[aria-current],.chip:hover,.round:hover{background:#252527;border-color:var(--color-race)}
+.round{display:inline-grid;place-items:center;padding:0;width:40px}
+.frame{position:relative;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(ellipse at top,#43464b,#202226 56%,#151619);border:1px solid var(--line);border-radius:6px}
+.frame img{position:absolute;width:76%;height:76%;object-fit:contain;background:#090909;border:6px ridge #292a2b;box-shadow:0 16px 24px #0009;transition:opacity .3s,transform .3s}
+.frame img+img{opacity:0}
+.print a:hover .frame img{opacity:1;transform:scale(1.045)}
+.badge b:empty{display:none}
+@media(max-width:760px){.hero{min-height:660px;align-items:start}.car,.car.poster{inset:41% 0 0;background-position:center 63%;background-size:cover}.car::before{background:linear-gradient(#000,transparent 35%,transparent 72%,#000)}.hero h1{font-size:clamp(3.6rem,15vw,6rem)}.hero p:not(.kicker){margin:1rem 0}.frame img{border-width:3px}.round{width:38px;min-height:38px}}

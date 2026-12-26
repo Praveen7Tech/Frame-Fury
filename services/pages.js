@@ -5,7 +5,7 @@ const store = globalThis.frameFuryPages = new AsyncLocalStorage()
 const frontend = next({dev:process.env.FRAME_DEV==='1',dir:process.env.FRAME_BUILD_DIR || process.cwd(),webpack:true})
 let ready
 function prepare(){return ready ||= frontend.prepare()}
-const migrated = new Set(['about','contact','page-404','admin-error'])
+const migrated = new Set(['home','about','contact','page-404','admin-error'])
 const privateFields = new Set(['password','hash','googleId','searchHistory','__v','additionalDetails','userDataSecret'])
 function safeData(data){
   return JSON.parse(JSON.stringify(data,(key,value)=> privateFields.has(key) || (key==='userId' && Array.isArray(value)) ? undefined : value))
