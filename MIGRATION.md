@@ -358,3 +358,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S11 Upgrade charts invoices and PDF reports · production build passed, 23 Node tests passed including parent.
 - [x] Install stable Playwright browser test runner · production build passed, 23 Node tests passed including parent.
 - [x] S9 Treat product customer and order queries as literal text · production build passed, 23 Node tests passed including parent.
+- [x] U01 U02 Render gallery layout navigation information and errors with Next · production build passed, 23 Node tests passed including parent.

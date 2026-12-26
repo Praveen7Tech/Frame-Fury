@@ -12,7 +12,7 @@ const { error } = require("console");
 const productAddpage = async (req, res) => {
     try {
         const category = await Category.find({ isListed: true });
-        res.render("product-add", {
+        res.page("product-add", {
             cat: category
         });
         //console.log("Categories:", category);
@@ -107,7 +107,7 @@ const getAllProducts = async (req, res) => {
         const category = await Category.find({ isListed: true });
 
         if (category) {
-            res.render("products", {
+            res.page("products", {
                 data: productData,
                 currentPage: page,
                 totalPages: Math.ceil(count / limit),
@@ -115,7 +115,7 @@ const getAllProducts = async (req, res) => {
                 search:search
             });
         } else {
-            res.render("page-404");
+            res.page("page-404");
         }
     } catch (error) {
         console.error("Error in getAllProducts:", error);
@@ -152,7 +152,7 @@ const editProduct = async (req, res) => {
         const category = await Category.find({});
         console.log("Category: ", category)
 
-        res.render("edit-product", {
+        res.page("edit-product", {
             product: product,
             cat: category
         })

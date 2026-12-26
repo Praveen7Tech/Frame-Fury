@@ -15,7 +15,7 @@ const { search } = require("../../routes/userRouter");
 
 const pageNotFound = async (req, res) => {
     try {
-        res.render("page-404");
+        res.page("page-404");
     } catch (error) {
         res.redirect("/pageNotFound", error);
     }
@@ -45,7 +45,7 @@ const loadHomepage = async (req, res) => {
         }
 
 
-        res.render("home", { user, products: productData, category: categories, wishList: wishList });
+        res.page("home", { user, products: productData, category: categories, wishList: wishList });
     } catch (error) {
         console.error("Home page not found", error);
         res.status(500).send("Server error");
@@ -56,7 +56,7 @@ const loadHomepage = async (req, res) => {
 
 const loadSignup = async (req, res) => {
     try {
-        return res.render("signup")
+        return res.page("signup")
     } catch (error) {
         res.status(500).send("Server Error.");
     }
@@ -96,12 +96,12 @@ const signup = async (req, res) => {
         const { name, phone, email, password, cPassword, referalCode } = req.body;
 
         if (!codes.validPassword(password) || password !== cPassword) {
-            return res.render("signup", { message: "Password do not match" })
+            return res.page("signup", { message: "Password do not match" })
         }
 
         const findUser = await User.findOne({ email });
         if (findUser) {
-            return res.render("signup", { message: "User with this email is already exist" })
+            return res.page("signup", { message: "User with this email is already exist" })
         }
 
         const otp = codes.issue(req.session, 'signup', email);
@@ -115,7 +115,7 @@ const signup = async (req, res) => {
         if (referalCode) {
             const existReferral = await User.findOne({ referralCode: referalCode })
             if (!existReferral) {
-                return res.render("signup", { message: "Invalid Referral code...!" })
+                return res.page("signup", { message: "Invalid Referral code...!" })
             }
             req.session.referalCode = referalCode ? referalCode : null
 
@@ -123,7 +123,7 @@ const signup = async (req, res) => {
 
         req.session.userData = { name, phone, email, hash: await securePassword(password) };
 
-        res.render("verify-otp");
+        res.page("verify-otp");
 
     } catch (error) {
         console.error("Signup error", error);
@@ -217,7 +217,7 @@ const resendOtp = async (req, res) => {
 const loadLogin = async (req, res) => {
     try {
         if (!req.session.user) {
-            return res.render("login")
+            return res.page("login")
         } else {
             res.redirect("/")
         }
@@ -232,15 +232,15 @@ const login = async (req, res) => {
 
         const findUser = await User.findOne({ isAdmin: 0, email });
         if (!findUser) {
-            return res.render("login", { message: "User not found" })
+            return res.page("login", { message: "User not found" })
         }
         if (findUser.isBlocked) {
-            return res.render("login", { message: "User is blocked by admin" })
+            return res.page("login", { message: "User is blocked by admin" })
         }
 
         const passwordMatch = findUser.password && await bcrypt.compare(password, findUser.password);
         if (!passwordMatch) {
-            return res.render("login", { message: "Incorrect password" });
+            return res.page("login", { message: "Incorrect password" });
         }
 
         const returnTo = req.session.returnTo || '/'
@@ -289,7 +289,7 @@ const login = async (req, res) => {
         return res.redirect(returnTo)
     } catch (error) {
         console.error("Login error", error);
-        res.render("login", { message: "Login failed, please try again later" })
+        res.page("login", { message: "Login failed, please try again later" })
     }
 }
 
@@ -336,7 +336,7 @@ const shoppingPage = async (req, res) => {
         limitedEdition.category && limitedEdition.category.isListed 
        
 
-        res.render("shopping-page", {
+        res.page("shopping-page", {
             user: userData,
             products: products,
             category: categoryWithId,
@@ -418,7 +418,7 @@ const filterProduct = async (req, res) => {
 
         req.session.filterProduct = currentProduct;
 
-        res.render("shopping-page", {
+        res.page("shopping-page", {
             user: userData,
             products: currentProduct,
             category: allCategories,
@@ -508,7 +508,7 @@ const filterByPrice = async (req, res) => {
 
         req.session.filterProduct = currentProduct;
 
-        res.render("shopping-page", {
+        res.page("shopping-page", {
             user: userData,
             products: currentProduct,
             category: categories,
@@ -583,7 +583,7 @@ const SearchProducts = async (req, res) => {
 
         const currentProduct = searchResult.slice(startIndex, endIndex);
 
-        res.render("shopping-page", {
+        res.page("shopping-page", {
             user: userData,
             products: currentProduct,
             category: categories,
@@ -665,7 +665,7 @@ const filterByName = async (req, res) => {
         const totalProducts = await Product.countDocuments({ isBlocked: false });
         const totalPages = Math.ceil(totalProducts / itemPerPage);
 
-        res.render("shopping-page", {
+        res.page("shopping-page", {
             user: userData,
             products,
             category: categories,

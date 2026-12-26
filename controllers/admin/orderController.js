@@ -28,7 +28,7 @@ const orderList = async (req, res) => {
 
         const totalPages = Math.ceil(totalOrder / limit);
 
-        res.render("orderList", { 
+        res.page("orderList", { 
             order, 
             totalPages, 
             currentPage: page,
@@ -50,7 +50,7 @@ const orderView = async (req, res) => {
             .populate("items.productId", "productName productImage")
             .exec();
 
-        res.render("order-view", { order });
+        res.page("order-view", { order });
     } catch (error) {
         console.error("Error fetching order details:", error);
         res.redirect("/admin/pageerror");
@@ -67,7 +67,7 @@ const EditStatusPage = async (req, res) => {
             .exec()
         //console.log("id : ",orderId);
 
-        res.render("order-statusEdit", { order, orderStatuses })
+        res.page("order-statusEdit", { order, orderStatuses })
     } catch (error) {
         console.error("Error in update order status", error);
         res.redirect("/admin/pageerror")

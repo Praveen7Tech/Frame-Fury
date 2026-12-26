@@ -16,7 +16,7 @@ const CoupenPage = async (req, res) => {
             .skip((currentPage - 1) * limit)
             .limit(limit);
 
-        res.render("couponPage", { coupon, currentPage, totalPages })
+        res.page("couponPage", { coupon, currentPage, totalPages })
     } catch (error) {
         console.error("Error in loading coupon page", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.SERVER_ERROR);

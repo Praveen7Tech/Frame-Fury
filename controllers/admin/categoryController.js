@@ -17,7 +17,7 @@ const categoryInfo = async (req, res) => {
         const totalCategories = await Category.countDocuments();
         const totalPages = Math.ceil(totalCategories / limit);
 
-        res.render("category", {
+        res.page("category", {
             cat: categoryData,
             currentPage: page,
             totalPages: totalPages,
@@ -79,7 +79,7 @@ const editCategory = async (req, res) => {
     try {
         const id = req.query.id;
         const category = await Category.findOne({ _id: id })
-        res.render("edit-category", { category: category })
+        res.page("edit-category", { category: category })
     } catch (error) {
         res.redirect("/pageerror")
     }

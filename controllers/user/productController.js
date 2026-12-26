@@ -49,7 +49,7 @@ const productDetails = async (req, res) => {
         }
 
         // Render the product details page
-        res.render("product-details", {
+        res.page("product-details", {
             user: userData,
             product: product,
             relatedProducts: relatedProducts, // Related products to the view

@@ -19,7 +19,7 @@ const walletPage = async (req, res) => {
 
         const userData = await User.findById(userId)
 
-        res.render("wallet", { user, wallet, userData })
+        res.page("wallet", { user, wallet, userData })
     } catch (error) {
         console.error("Error in loading wallet", error);
         res.redirect("/pageNotFound")

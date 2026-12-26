@@ -29,7 +29,7 @@ const customerInfo = async (req, res) => {
             ]
         });
 
-        res.render("customers", {
+        res.page("customers", {
             data: userData,
             currentPage: page,
             totalPages: Math.ceil(count / limit),

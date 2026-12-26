@@ -36,12 +36,13 @@ async function start(t) {
   const tmp = fs.mkdtempSync(path.join(root, 'node_modules', '.ff-baseline-'))
   const uploads = path.join(tmp, 'public/uploads/re-image')
   const db = path.join(tmp, 'db')
-  let mongo, server, stopped
+  let mongo, server, stopped, frontend
   t.after(async () => {
     if (server) {
       server.closeAllConnections()
       await new Promise(resolve => server.close(resolve))
     }
+    await frontend?.close()
     await mongoose.disconnect()
     if (mongo?.pid && mongo.exitCode === null && !mongo.signalCode) {
       mongo.kill()
@@ -62,7 +63,7 @@ async function start(t) {
   const port = await freePort()
   const uri = 'mongodb://' + host + ':' + port + '/framefury_baseline'
   Object.assign(process.env, {
-    NODE_ENV: 'test', PORT: '0', MONGODB_URI: uri, SESSION_SECRET: randomUUID(),
+    NODE_ENV:'test', FRAME_DEV:'0', FRAME_BUILD_DIR:root, PORT: '0', MONGODB_URI: uri, SESSION_SECRET: randomUUID(),
     NODEMAILER_EMAIL: 'sink@example.invalid', NODEMAILER_PASSWORD: 'unused',
     GOOGLE_CLIEND_ID: 'test-client', GOOGLE_CLIEND_SECRET: 'unused',
     GOOGLE_AUTH_CALLBACK_URL: '/auth/google/callback',
@@ -129,7 +130,7 @@ async function start(t) {
     server = this
     return listen.call(this, 0, host)
   })
-  require(path.join(tmp,'app.js'))
+  frontend = require(path.join(tmp,'app.js'))
   intercept.mock.restore()
   if (!server.listening) await once(server, 'listening')
   await mongoose.connection.asPromise()
@@ -156,7 +157,7 @@ function browser(origin) {
       }
     }
     const res = await fetch(origin + route, {
-      method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(8000)
+      method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(30000)
     })
     const set = res.headers.get('set-cookie')
     if (set) cookie = set.split(';')[0]

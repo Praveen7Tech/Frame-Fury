@@ -17,7 +17,7 @@ const wishListPage = async (req, res) => {
       const listedCategory = categories.map((category) => category._id.toString());
   
       if (!wishlist) {
-        return res.render("wishList", { user, wishlist: [] });
+        return res.page("wishList", { user, wishlist: [] });
       }
   
       // Filter and map products with stock status
@@ -49,7 +49,7 @@ const wishListPage = async (req, res) => {
       // Filter out any null entries
       const updatedWishlist = filteredProducts.filter((item) => item !== null);
   
-      res.render("wishList", { user, wishlist: { products: updatedWishlist } });
+      res.page("wishList", { user, wishlist: { products: updatedWishlist } });
     } catch (error) {
       console.error("Error in loading wishlist:", error);
       res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.INTERNAL_SERVER_ERROR);
@@ -68,7 +68,7 @@ const wishListPage = async (req, res) => {
 //       const listedCategory = categories.map((category) => category._id.toString());
        
 //       if (!wishlist) {
-//         return res.render("wishList", { user, wishlist: [] });
+//         return res.page("wishList", { user, wishlist: [] });
 //       }
   
 //       // Filter out blocked products and category
@@ -82,7 +82,7 @@ const wishListPage = async (req, res) => {
 //       console.log("wish-",wishlist);
       
   
-//       res.render("wishList", { user, wishlist });
+//       res.page("wishList", { user, wishlist });
 //     } catch (error) {
 //       console.error("Error in loading wishlist:", error);
 //       res.status(500).send("Internal Server Error");

@@ -9,7 +9,7 @@ const bcrypt = require("bcrypt");
 
 const pageError = async (req, res) => {
     try {
-        res.render("admin-error")
+        res.page("admin-error")
     } catch (error) {
         console.error("Error in loading 404");
 
@@ -20,7 +20,7 @@ const loadLogin = async (req, res) => {
     if (req.session.admin) {
         return res.redirect("/admin")
     }
-    res.render("admin-login", { message: null })
+    res.page("admin-login", { message: null })
 }
 
 const login = async (req, res) => {
@@ -137,7 +137,7 @@ const dashBoard = async (req, res) => {
 
         //console.log("pr",categoryData)
 
-        res.render("adminDashboard", { product, category, productData, categoryData })
+        res.page("adminDashboard", { product, category, productData, categoryData })
     } catch (error) {
         console.error("Error in Loading Admin Dashboard", error);
     }
@@ -162,7 +162,7 @@ const loadDashboard = async (req, res) => {
 
         console.log("sale", order);
 
-        res.render("dashboard", {
+        res.page("dashboard", {
             order,
             totalSale,
             saleCount,

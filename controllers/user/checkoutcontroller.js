@@ -16,7 +16,7 @@ async function checkOutPage(req,res,next) {
     const addresses = (await Address.findOne({userId}))?.address || []
     const coupon = await Coupon.find({isList:true,expireOn:{$gt:new Date()},UsageLimit:{$gt:0},userId:{$ne:userId}}).select('-userId')
     const subTotal = cart.reduce((n,x)=>n+x.totalPrice,0)
-    res.render('checkout',{user:req.session.user,cart,addresses,coupon,subTotal,total:subTotal})
+    res.page('checkout',{user:req.session.user,cart,addresses,coupon,subTotal,total:subTotal})
   } catch (err) {next(err)}
 }
 

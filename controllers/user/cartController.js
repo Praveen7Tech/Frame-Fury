@@ -7,7 +7,7 @@ const {price,lines} = require('../../services/pricing')
 exports.cartPage = async (req,res,next)=>{
   try {
     const cart = await lines(req.user._id)
-    res.render('cart',{user:req.session.user,cart,total:cart.reduce((n,x)=>n+x.totalPrice,0)})
+    res.page('cart',{user:req.session.user,cart,total:cart.reduce((n,x)=>n+x.totalPrice,0)})
   } catch(error){next(error)}
 }
 

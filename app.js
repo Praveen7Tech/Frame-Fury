@@ -57,13 +57,20 @@ app.set("views", [path.join(__dirname, "views/user"), path.join(__dirname, "view
 app.use(express.static(path.join(__dirname, "public")))
 
 
-app.use("/", userRoter)
+const pages = require('./services/pages')
+pages.install(app)
+app.use('/', userRoter)
 app.use("/admin", adminRouter)
 
 
-PORT = process.env.PORT
-console.log("STATUS : ", process.env.NODE_ENV)
-console.log("STATUS : ", process.env.GOOGLE_AUTH_CALLBACK_URL)
+app.use((req,res)=>res.status(404).page('page-404'))
+app.use((err,req,res,next)=>{
+    if (res.headersSent) return next(err)
+    if (process.env.NODE_ENV==='test') process.stderr.write(String(err.name)+' '+String(err.message).slice(0,160)+'\n')
+    res.status(err.status || 500).json({success:false,message:'Unable to complete this request'})
+})
+module.exports = pages.frontend
+const PORT = process.env.PORT
 app.listen(PORT, () => {
     console.log(`User : http://localhost:${PORT}`);
     console.log(`admin : http://localhost:${PORT}/admin/login`)
