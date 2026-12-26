@@ -145,6 +145,8 @@ function browser(origin) {
   return async function request(route, data, expected = 200, options = {}) {
     const method = options.method || (data === undefined ? 'GET' : 'POST')
     const headers = { cookie, accept: options.accept || 'text/html' }
+    if (method !== 'GET' && !options.noToken) headers['x-csrf-token'] = (await request('/api/csrf')).token
+    headers.cookie = cookie
     let body = data
     if (data !== undefined && !(data instanceof FormData)) {
       if (options.form) body = new URLSearchParams(data)

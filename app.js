@@ -31,6 +31,8 @@ app.use(session({
     }
 }))
 
+require("./middlewares/security")(app)
+
 // cart & wishlist count is passing to all templates in header
 app.use((req, res, next) => {
     res.locals.cartCount = req.session.cartCount || 0;

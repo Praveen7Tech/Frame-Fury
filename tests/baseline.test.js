@@ -80,6 +80,8 @@ test('FrameFury Express baseline', async t => {
     const guest = browser()
     await guest('/admin/users', undefined, '/admin/login')
     await guest('/admin/login', buyer, 400)
+    await guest('/login',buyer,403,{noToken:true})
+    await guest('/login',{email:{value:buyer.email}},400)
     const denied = await guest('/addToCart', line, 401)
     assert.equal(denied.redirectUrl, '/login')
     await guest('/cart', undefined, 401, { accept: 'application/json' })
