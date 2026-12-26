@@ -53,7 +53,7 @@ async function start(t) {
       fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 })
     }
   })
-  for (const file of ['app.js','config','constants','controllers','helpers','middlewares','models','routes','views']) {
+  for (const file of ['app.js','config','constants','controllers','helpers','services','middlewares','models','routes','views']) {
     fs.cpSync(path.join(root, file), path.join(tmp, file), { recursive: true })
   }
   fs.mkdirSync(path.join(uploads, 'resized'), { recursive: true })
@@ -117,7 +117,7 @@ async function start(t) {
     }
     if (url === 'https://api.razorpay.com/v1/payments/pay_fixture' && config.method === 'get') {
       payments.push(gateway.status)
-      return { status: 200, data: { status: gateway.status } }
+      return { status: 200, data: { status: gateway.status, id:'pay_fixture', order_id:gateway.providerId || 'order_fixture', amount:gateway.amount ?? payments.findLast(x=>x.amount)?.amount, currency:'INR' } }
     }
     throw Error('Unexpected external request')
   }

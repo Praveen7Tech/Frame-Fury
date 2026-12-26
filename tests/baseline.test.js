@@ -38,6 +38,8 @@ test('FrameFury Express baseline', async t => {
       await model.deleteMany({})
     }
     mail.length = payments.length = 0
+    await require('mongoose').model('PaymentAttempt').deleteMany({})
+    gateway.amount = undefined
     gateway.status = 'captured'
     user = await User.create({ name: 'Alex', email: buyer.email, password, phone: address.phone })
     await User.create({ name: 'Manager', email: admin.email, password, isAdmin: true })
@@ -281,11 +283,26 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await Order.findOne()).total, 14999)
   })
 
+  const paymentId = 'pay_fixture', orderId = 'order_fixture'
+  const signed = () => ({ ...order, paymentMethod: 'Online', orderId, paymentId,
+    razorpaySignature: createHmac('sha256', process.env.RAZORPAY_SECRET_KEY)
+      .update(orderId + '|' + paymentId).digest('hex') })
+
   await t.test('C08–09 C11 • wallet credit, insufficient funds, debit and refund', async () => {
     await shop('/addToCart', line)
     const body = { ...order, paymentMethod: 'wallet', totalAmount: 800 }
     await shop('/placeOrderWallet', body, 400)
-    await shop('/addMoneyToWallet', { amount: 900, paymentMethod: 'paypal', additionalDetail: buyer.email })
+    await shop('/addMoneyToWallet', { amount: 900, paymentMethod: 'paypal', additionalDetail: buyer.email }, 400)
+    await shop('/addMoneyToWallet', {amount:900})
+    const proof = {orderId,paymentId,razorpaySignature:signed().razorpaySignature}
+    await shop('/addMoneyToWallet', {...proof,razorpaySignature:'invalid'}, 400)
+    gateway.amount = 100
+    await shop('/addMoneyToWallet', proof, 400)
+    assert.equal((await wallet()).balance,0)
+    gateway.amount = undefined
+    await shop('/addMoneyToWallet', proof)
+    await shop('/addMoneyToWallet', proof)
+    assert.equal((await wallet()).balance,900)
     assert.equal((await wallet()).transactions[0].amount, 900)
     assert.match(await shop('/wallet'), /900/)
     await shop('/placeOrderWallet', body)
@@ -297,11 +314,6 @@ test('FrameFury Express baseline', async t => {
     await eventually(async () => (await wallet()).balance, 900)
     assert.equal((await wallet()).refundHistory[0].amount, 800)
   })
-
-  const paymentId = 'pay_fixture', orderId = 'order_fixture'
-  const signed = () => ({ ...order, paymentMethod: 'Online', orderId, paymentId,
-    razorpaySignature: createHmac('sha256', process.env.RAZORPAY_SECRET_KEY)
-      .update(orderId + '|' + paymentId).digest('hex') })
 
   await t.test('C06 • Razorpay SDK request, signed capture and cart clear (stubbed network)', async () => {
     await shop('/addToCart', line)

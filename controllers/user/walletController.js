@@ -12,7 +12,6 @@ const walletPage = async (req, res) => {
 
         const wallet = await Wallet.findOne({ userId }).lean()
 
-        console.log("wallet ", wallet)
         if (wallet) {
             wallet.transactions.sort((a, b) => new Date(b.date) - new Date(a.date))
             wallet.onlinePurchase.sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -20,7 +19,6 @@ const walletPage = async (req, res) => {
         }
 
         const userData = await User.findById(userId)
-        console.log("usr", userData)
 
         res.render("wallet", { user, wallet, userData })
     } catch (error) {
@@ -30,59 +28,21 @@ const walletPage = async (req, res) => {
 }
 
 
-const AddMoneyToWallet = async (req, res) => {
-    try {
-        const { amount, paymentMethod, additionalDetail } = req.body;
-        const amountNumber = Number(amount)
-        const userId = req.session.user;
-        let wallet = await Wallet.findOne({ userId })
-        const transactionId = uuidv4();
-
-        if (!wallet) {
-            wallet = new Wallet({
-                userId,
-                balance: amountNumber,
-                transactions: [
-                    {
-                        transactionId,
-                        transactionType: paymentMethod,
-                        amount: amountNumber,
-                        additionalDetails: additionalDetail,
-                        date: new Date()
-                    }
-                ],
-                onlinePurchase: [],
-                refundHistory: []
-            })
-
-            await wallet.save()
-        }
-        else {
-            wallet.balance += amountNumber,
-                wallet.transactions.push({
-                    transactionId,
-                    transactionType: paymentMethod,
-                    amount: amountNumber,
-                    additionalDetails: additionalDetail,
-                    date: new Date()
-                })
-
-            await wallet.save()
-        }
-
-        console.log("Amount added to wallet successfully");
-        return res.status(STATUS_CODE.OK).json({ message: MESSAGES.AMOUNT_ADDED_TO_WALLET, wallet })
-
-
-    } catch (error) {
-        console.error("Error in amount adding in wallet", error);
-        res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ message: MESSAGES.INTERNAL_SERVER_ERROR_ALT })
+const {action, check, create, settle} = require('../../services/payment')
+const AddMoneyToWallet = action(async req => {
+    const {amount, orderId} = req.body
+    check(!req.body.additionalDetail && !req.body.paymentMethod, 'Use Razorpay to add funds')
+    if (!orderId) {
+        check(Number.isSafeInteger(amount) && amount > 0, 'Enter whole rupees')
+        return create(req.user._id, 'wallet', amount)
     }
-}
-
-
-
-module.exports = {
-    walletPage,
-    AddMoneyToWallet
-}
+    return settle(req, ['wallet'], async (payment, session) => {
+        const credit = payment.amount / 100
+        const wallet = await Wallet.findOneAndUpdate({userId:req.user._id}, {
+            $inc:{balance:credit},
+            $push:{transactions:{transactionId:payment.paymentId,transactionType:'Razorpay',amount:credit}}
+        }, {upsert:true,returnDocument:'after',session})
+        return {success:true,balance:wallet.balance}
+    })
+})
+module.exports = {walletPage, AddMoneyToWallet}
