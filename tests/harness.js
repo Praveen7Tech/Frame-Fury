@@ -68,15 +68,22 @@ async function start(t) {
     GOOGLE_AUTH_CALLBACK_URL: '/auth/google/callback',
     RAZORPAY_ID_KEY: key, RAZORPAY_SECRET_KEY: secret
   })
-  mongo = spawn('mongod', ['--dbpath', db, '--bind_ip', host, '--port', String(port),
+  mongo = spawn('mongod', ['--dbpath', db, '--replSet', 'fftest', '--bind_ip', host, '--port', String(port),
     '--wiredTigerCacheSizeGB', '0.25', '--logpath', path.join(tmp,'mongo.log')],
     { windowsHide: true, stdio: 'ignore' })
   stopped = new Promise(resolve => mongo.once('close', resolve))
   await once(mongo, 'spawn')
-  const client = new mongoose.mongo.MongoClient(uri, { serverSelectionTimeoutMS: 20000 })
+  const client = new mongoose.mongo.MongoClient(uri + "?directConnection=true", { serverSelectionTimeoutMS: 20000 })
   try {
     const status = await client.db('admin').command({ serverStatus: 1 })
     assert.equal(status.pid, mongo.pid, 'Refusing to seed an unrelated MongoDB process')
+    const admin = client.db('admin')
+    await admin.command({ replSetInitiate: { _id: 'fftest', members: [{ _id: 0, host: host + ':' + port }] } })
+    for (let attempt = 0; attempt < 100; attempt++) {
+      if ((await admin.command({ hello: 1 })).isWritablePrimary) break
+      await wait(100)
+    }
+    assert.equal((await admin.command({ hello: 1 })).isWritablePrimary, true)
   } finally {
     await client.close()
   }

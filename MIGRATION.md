@@ -345,3 +345,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] Set up Node LTS and stable Next React Tailwind build · production build passed, all Node tests passed including parent.
 - [x] S1 Remove sensitive logging and require purpose-bound password verification · production build passed, 22 Node tests passed including parent.
 - [x] S2 Enforce buyer ownership on addresses orders and retries · production build passed, 23 Node tests passed including parent.
+- [x] S11 Upgrade MongoDB client group and isolate replica set tests · production build passed, 23 Node tests passed including parent.
