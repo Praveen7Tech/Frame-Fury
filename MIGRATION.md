@@ -355,3 +355,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S8 Bound validate and re-encode product images before storage · production build passed, 23 Node tests passed including parent.
 - [x] S10 Direct referral credits to the referrer wallet · production build passed, 23 Node tests passed including parent.
 - [x] S11 Upgrade authentication mail and payment dependencies and drop unused packages · production build passed, 23 Node tests passed including parent.
+- [x] S11 Upgrade charts invoices and PDF reports · production build passed, 23 Node tests passed including parent.
