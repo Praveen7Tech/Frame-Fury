@@ -4,7 +4,6 @@ const Product = require("../../models/productSchema");
 const Wallet = require("../../models/walletSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
-const { v4: uuidv4 } = require("uuid")
 
 const orderDetails = async (req, res) => {
     try {

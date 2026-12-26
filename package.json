@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "start": "nodemon app.js",
+    "start": "node app.js",
     "build": "next build --webpack",
-    "test": "node --test --test-reporter=spec tests/baseline.test.js"
+    "test": "node --test --test-reporter=spec tests/baseline.test.js",
+    "dev": "node dev.js"
   },
   "keywords": [],
   "author": "",
@@ -13,12 +14,11 @@
   "description": "",
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "axios": "^1.7.9",
-    "bcrypt": "^5.1.1",
+    "axios": "^1.23.0",
+    "bcrypt": "^6.0.0",
     "chart.js": "^4.4.7",
-    "connect-flash": "^0.1.1",
     "connect-mongo": "^6.0.0",
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.10",
     "ejs": "^3.1.10",
     "exceljs": "^4.4.0",
     "express": "^5.3.0",
@@ -32,17 +32,18 @@
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "next": "^16.5.3",
-    "nodemailer": "^6.9.16",
-    "nodemon": "^3.1.7",
+    "nodemailer": "^11.4.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pdfkit": "^0.16.0",
     "postcss": "^8.5.35",
-    "razorpay": "^2.9.5",
+    "razorpay": "^2.9.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
-    "tailwindcss": "^4.3.5",
-    "uuid": "^11.0.3"
+    "tailwindcss": "^4.3.5"
+  },
+  "engines": {
+    "node": ">=26.15.1 <27"
   }
 }

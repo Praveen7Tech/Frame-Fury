@@ -3,7 +3,6 @@ const Wallet = require("../../models/walletSchema")
 const User = require("../../models/userSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
-const { v4: uuidv4 } = require("uuid")
 
 const walletPage = async (req, res) => {
     try {
