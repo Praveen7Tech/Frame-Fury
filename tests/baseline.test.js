@@ -125,10 +125,12 @@ test('FrameFury Express baseline', async t => {
     const guest = browser()
     assert.match(await guest('/forgotPassword', { email: buyer.email }), /forgotPassword-otpVerify/)
     assert.equal((await guest('/forgotPassword-otpVerify', { otp: 'wrong' })).success, false)
+    await guest('/reset-password', { newPass: 'Invalid123', confirmPass: 'Invalid123' }, 403)
     await guest('/resend-forgot-otp', {})
     assert.equal((await guest('/forgotPassword-otpVerify', { otp: otp() })).redirectUrl, '/reset-password')
     const newPass = 'Changed987'
     await guest('/reset-password', { newPass, confirmPass: newPass }, '/login')
+    await guest('/reset-password', { newPass, confirmPass: newPass }, 403)
     assert.match(await guest('/login', buyer), /Incorrect password/)
     await guest('/login', { ...buyer, password: newPass }, '/')
     assert.match(await guest('/changePassword', { email: buyer.email }), /verify-pass-otp/)
@@ -161,8 +163,8 @@ test('FrameFury Express baseline', async t => {
   })
 
   await t.test('U04–07 U09 • listing pages, effective price, collation and scoped search', async () => {
-    // Existing debug log dereferences the limited-edition record even when absent.
-    await shop('/shoppingPage', undefined, '/pageNotFound')
+    // The catalogue must render without the optional promotion.
+    assert.match(await shop('/shoppingPage'), /Amber Road/)
     await Product.create({ ...product, _id: '6790862368da509cc45c7ad6', category: category.id,
       isBlocked: true, productName: 'Limited Edition' })
     await Product.insertMany(Array.from({ length: 12 }, (_, i) => ({ ...product, category: category.id,
@@ -481,4 +483,21 @@ test('FrameFury Express baseline', async t => {
     assert.equal(pdf.subarray(0,5).toString(), '%PDF-')
     assert.ok(pdf.toString('latin1').trimEnd().endsWith('%%EOF'))
   })
+})
+
+test('S1 OTP expiry, purpose, attempts and one-time consumption', () => {
+  const codes = require('../helpers/otp')
+  const session = {}
+  const issue = () => codes.issue(session, 'reset', buyer.email)
+  const expired = issue()
+  session.challenge.expires = 0
+  assert.equal(codes.verify(session, 'reset', expired), false)
+  const locked = issue()
+  for (let i=0;i<5;i++) codes.verify(session, 'reset', 'invalid')
+  assert.equal(codes.verify(session, 'reset', locked), false)
+  const fresh = issue()
+  assert.equal(codes.verify(session, 'change', fresh), false)
+  assert.equal(codes.verify(session, 'reset', fresh), true)
+  assert.equal(codes.consume(session, 'reset'), buyer.email)
+  assert.equal(codes.consume(session, 'reset'), null)
 })

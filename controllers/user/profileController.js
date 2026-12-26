@@ -1,3 +1,4 @@
+const codes = require("../../helpers/otp")
 const User = require("../../models/userSchema");
 const Address = require("../../models/addressSchema");
 const Order = require("../../models/orderSchema")
@@ -24,7 +25,6 @@ const profile = async (req, res) => {
         const totalOrders = await Order.countDocuments({ userId: userId })
         const totaLPages = Math.ceil(totalOrders / limit)
 
-        console.log("orders : ", userId);
 
 
         res.render("profile", {
@@ -41,9 +41,7 @@ const profile = async (req, res) => {
     }
 }
 
-function generateOtp() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
+
 
 async function sendVerificationEmail(email, otp) {
     try {
@@ -67,7 +65,6 @@ async function sendVerificationEmail(email, otp) {
         }
 
         const info = await transporter.sendMail(options);
-        console.log('Email sended :', info.messageId);
         return true;
 
     } catch (error) {
@@ -91,15 +88,14 @@ const forgotPassEmailVerify = async (req, res) => {
         const findUser = await User.findOne({ email: email });
 
         if (findUser) {
-            const otp = generateOtp();
+            const otp = codes.issue(req.session, 'reset', email);
             const sendMail = await sendVerificationEmail(email, otp)
 
             if (sendMail) {
-                req.session.userOtp = otp;
+
                 req.session.email = email;
 
                 res.render("forgotPass-otpVerify");
-                console.log("Forget Pass OTP :", otp);
 
             } else {
                 res.json({ success: false, message: "Failed to send OTP, Please try again!" })
@@ -116,11 +112,9 @@ const forgotPassEmailVerify = async (req, res) => {
 const forgotPasswordOTPverify = async (req, res) => {
     try {
         const enteredOtp = req.body.otp;
-        console.log("entered otp ", enteredOtp);
-        console.log("sesiion otp ", req.session.userOtp);
 
 
-        if (enteredOtp === req.session.userOtp) {
+        if (codes.verify(req.session, 'reset', enteredOtp)) {
             res.json({ success: true, redirectUrl: "/reset-password" })
         } else {
             res.json({ success: false, message: MESSAGES.OTP_NOT_MATCHING })
@@ -141,13 +135,12 @@ const resetPasswordPage = async (req, res) => {
 
 const forgotPassResendOtp = async (req, res) => {
     try {
-        const otp = generateOtp()
-        req.session.userOtp = otp;
-        const email = req.session.email
+        const { email, purpose } = req.session.challenge || {}
+        if (!email || purpose !== 'reset') return res.sendStatus(400)
+        const otp = codes.issue(req.session, purpose, email)
 
         const sendMail = await sendVerificationEmail(email, otp)
         if (sendMail) {
-            console.log("Resend OTP :", otp);
             res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.OTP_RESEND_SUCCESS })
         } else {
             res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.ERROR_RESENDING_OTP_ALT })
@@ -170,9 +163,12 @@ const securePassword = async (newPass) => {
 const resetPassword = async (req, res) => {
     try {
         const { newPass, confirmPass } = req.body;
-        const email = req.session.email;
+        
 
+        if (!codes.validPassword(newPass)) return res.sendStatus(400)
         if (newPass === confirmPass) {
+            const email = codes.consume(req.session, 'reset')
+            if (!email) return res.sendStatus(403)
             const passwordHash = await securePassword(newPass);
 
             await User.updateOne(
@@ -204,18 +200,16 @@ const changePasswordVerify = async (req, res) => {
         const curentUser = await User.findById(userId);
 
         if (email === curentUser.email) {
-            const otp = generateOtp()
+            const otp = codes.issue(req.session, 'change', email)
             const sendMail = await sendVerificationEmail(email, otp)
 
 
             if (sendMail) {
-                req.session.userOtp = otp;
+
                 req.session.userData = req.body;
                 req.session.email = email
 
                 res.render("verify-pass-otp")
-                console.log("Email send :", email);
-                console.log("OTP send : ", otp);
             } else {
                 res.json("Eroor in password change")
             }
@@ -231,11 +225,9 @@ const changePasswordVerify = async (req, res) => {
 const verifyPassOtp = async (req, res) => {
     try {
         const enteredOtp = req.body.otp;
-        const userOtp = req.session.userOtp;
-        //console.log("body otp :",enteredOtp);
-        //console.log("session otp ",userOtp);
+        
 
-        if (enteredOtp == userOtp) {
+        if (codes.verify(req.session, 'change', enteredOtp)) {
             req.session.userData = req.body.userData;
 
             res.render("new-password", { userData: req.session.userData })
@@ -252,9 +244,12 @@ const verifyPassOtp = async (req, res) => {
 const updatePassword = async (req, res) => {
     try {
         const { newPass, confirmPass } = req.body;
-        const email = req.session.email;
+        
 
+        if (!codes.validPassword(newPass)) return res.sendStatus(400)
         if (newPass === confirmPass) {
+            const email = codes.consume(req.session, 'change')
+            if (!email || email !== req.user.email) return res.sendStatus(403)
             const passwordHash = await securePassword(newPass);
 
             await User.updateOne(
@@ -296,7 +291,6 @@ const addAddress = async (req, res) => {
             redirectTo
         } = req.body;
 
-        console.log("add data", req.body)
         const userId = req.session.user;
         const userData = await User.findOne({ _id: userId });
         const userAddress = await Address.findOne({ userId: userData._id });
@@ -312,7 +306,6 @@ const addAddress = async (req, res) => {
             userAddress.address.push({ addressType, name, city, landMark, state, pincode, phone, altPhone });
             await userAddress.save();
         }
-        console.log("Address added successfully");
 
         // Redirecting to checkout and user profile
         if (redirectTo === 'checkout') {
@@ -356,10 +349,8 @@ const updateAddress = async (req, res) => {
         const data = req.body;
         const addressId = req.query.id;
         const user = req.session.user;
-        console.log("address id -", addressId)
 
         const findAddress = await Address.findOne({ "address._id": addressId });
-        console.log("address -", findAddress);
 
         if (!findAddress) {
             return res.redirect("/pageNotFound")
@@ -419,8 +410,6 @@ const profileUpdate = async (req, res) => {
     try {
         const { name, phone } = req.body;
         const userId = req.session.user;
-        console.log("naame-", name);
-        console.log("phone-", phone);
 
 
         await User.findByIdAndUpdate(userId, { name, phone });

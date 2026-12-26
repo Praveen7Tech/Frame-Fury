@@ -1,3 +1,4 @@
+const codes = require("../../helpers/otp")
 const User = require("../../models/userSchema");
 const Category = require("../../models/categorySchema");
 const Product = require("../../models/productSchema");
@@ -42,7 +43,6 @@ const loadHomepage = async (req, res) => {
                 wishList = userWishList.products.map(item => item.productId._id.toString())
             }
         }
-        //console.log("user111",user)
 
 
         res.render("home", { user, products: productData, category: categories, wishList: wishList });
@@ -58,14 +58,11 @@ const loadSignup = async (req, res) => {
     try {
         return res.render("signup")
     } catch (error) {
-        console.log("Home page not found", error);
         res.status(500).send("Server Error.");
     }
 }
 
-function generateOtp() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
+
 
 async function sendVerificationEmail(email, otp) {
     try {
@@ -97,9 +94,8 @@ async function sendVerificationEmail(email, otp) {
 const signup = async (req, res) => {
     try {
         const { name, phone, email, password, cPassword, referalCode } = req.body;
-        console.log("bd", req.body)
 
-        if (password !== cPassword) {
+        if (!codes.validPassword(password) || password !== cPassword) {
             return res.render("signup", { message: "Password do not match" })
         }
 
@@ -108,7 +104,8 @@ const signup = async (req, res) => {
             return res.render("signup", { message: "User with this email is already exist" })
         }
 
-        const otp = generateOtp();
+        const otp = codes.issue(req.session, 'signup', email);
+        delete req.session.referalCode
 
         const emailSend = await sendVerificationEmail(email, otp);
         if (!emailSend) {
@@ -117,7 +114,6 @@ const signup = async (req, res) => {
 
         if (referalCode) {
             const existReferral = await User.findOne({ referralCode: referalCode })
-            console.log("refff", existReferral)
             if (!existReferral) {
                 return res.render("signup", { message: "Invalid Referral code...!" })
             }
@@ -125,13 +121,9 @@ const signup = async (req, res) => {
 
         }
 
-
-        console.log("session", req.session.referalCode)
-        req.session.userOtp = otp;
-        req.session.userData = { name, phone, email, password };
+        req.session.userData = { name, phone, email, hash: await securePassword(password) };
 
         res.render("verify-otp");
-        console.log("OTP send : ", otp);
 
     } catch (error) {
         console.error("Signup error", error);
@@ -153,13 +145,12 @@ const verifyOtp = async (req, res) => {
     try {
         const { otp } = req.body;
 
-        console.log("otp 111 :", otp, req.session.userOtp);
 
-        if (otp === req.session.userOtp) {
+        if (req.session.userData?.email === req.session.challenge?.email && codes.verify(req.session, 'signup', otp)) {
             const user = req.session.userData
-            console.log("userr check-", user)
 
-            const passwordHash = await securePassword(user.password);
+            const passwordHash = user.hash;
+            delete req.session.userData;
 
             const saveUserData = new User({
                 name: user.name,
@@ -171,11 +162,9 @@ const verifyOtp = async (req, res) => {
 
             await saveUserData.save();
 
-            console.log("req sesio", req.session.referalCode)
             // adding referal point to the refered user
             if (req.session.referalCode) {
                 const referralUser = await User.findOne({ referralCode: req.session.referalCode })
-                console.log("umbi", referralUser)
 
                 if (referralUser) {
                     referralUser.referralPoint += 1000;
@@ -183,14 +172,12 @@ const verifyOtp = async (req, res) => {
 
                     const refUserWallet = await Wallet.findOne({})
                     if (refUserWallet) {
-                        console.log("ref wallet", refUserWallet)
                         refUserWallet.balance += 1000;
                         await refUserWallet.save()
                     }
                 }
             }
 
-            //console.log("user ref ",referralUser)
 
             res.json({ success: true, redirectUrl: "/login" })
         }
@@ -208,16 +195,15 @@ const verifyOtp = async (req, res) => {
 
 const resendOtp = async (req, res) => {
     try {
-        const { email } = req.session.userData;
+        const { email, purpose } = req.session.challenge || {};
         if (!email) {
             return res.status(STATUS_CODE.BAD_REQUEST).json({ success: false, message: MESSAGES.EMAIL_NOT_IN_SESSION })
         }
-        const otp = generateOtp();
-        req.session.userOtp = otp;
+        const otp = codes.issue(req.session, purpose, email);
+
 
         const emailSend = await sendVerificationEmail(email, otp)
         if (emailSend) {
-            console.log("Resend OTP : ", otp);
             res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.OTP_RESEND_SUCCESSFUL })
         } else {
             res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.ERROR_SENDING_OTP })
@@ -297,7 +283,6 @@ const login = async (req, res) => {
 
             await wallet.save()
         }
-        console.log("count", req.session.cartCount, req.session.wishListCount)
         const returnTo = req.session.returnTo || "/";
         delete req.session.returnTo;
         return res.redirect(returnTo)
@@ -312,13 +297,11 @@ const logout = async (req, res) => {
     try {
         req.session.destroy((err) => {
             if (err) {
-                console.log("Session destuction error", err.message);
                 return res.redirect("/pageNotFound");
             }
             return res.redirect("/login")
         })
     } catch (error) {
-        console.log("Logout Error");
         res.redirect("/pageNotFound")
     }
 }
@@ -351,7 +334,6 @@ const shoppingPage = async (req, res) => {
         const limitedEditionAvailable = limitedEdition && !limitedEdition.isBlocked && 
         limitedEdition.category && limitedEdition.category.isListed 
        
-        console.log("id-",limitedEdition.category.isListed)
 
         res.render("shopping-page", {
             user: userData,
@@ -552,16 +534,12 @@ const SearchProducts = async (req, res) => {
         const user = req.session.user;
         const userData = await User.findOne({ _id: user });
         const search = req.body.query;
-        console.log("query-", search);
 
         const categories = await Category.find({ isListed: true });
         const categoryId = categories.map(category => category._id.toString());
-        console.log("category id -", categoryId);
-        console.log("session:", req.session.filterProduct);
 
         let searchResult = [];
         if (req.session.filterProduct && req.session.filterProduct.length > 0) {
-            console.log("session filter product-", req.session.filterProduct);
 
             searchResult = req.session.filterProduct.filter(product =>
                 product.productName.toLowerCase().includes(search.toLowerCase())
@@ -576,7 +554,6 @@ const SearchProducts = async (req, res) => {
             .lean(); // Make sure to use .lean() to get plain JavaScript objects
         }
 
-        console.log("search result -", searchResult);
 
         // Calculate final price for each product based on offer
         searchResult = searchResult.map((product) => {
@@ -604,7 +581,6 @@ const SearchProducts = async (req, res) => {
         let totalPages = Math.ceil(searchResult.length / itemPerPage);
 
         const currentProduct = searchResult.slice(startIndex, endIndex);
-        console.log("current product-", currentProduct);
 
         res.render("shopping-page", {
             user: userData,
@@ -633,7 +609,6 @@ const filterByName = async (req, res) => {
     try {
         const user = req.session.user;
         const Order = req.query.sort;
-        console.log("query",Order)
 
         const currentPage = parseInt(req.query.page) || 1;
         const itemPerPage = 12;
@@ -642,7 +617,6 @@ const filterByName = async (req, res) => {
 
         const categories = await Category.find({ isListed: true });
         const categoryListed = categories.map(category => category._id);
-        console.log("categories-", categoryListed);
 
         let products;
         if (Order === "aA-zZ") {
@@ -689,7 +663,6 @@ const filterByName = async (req, res) => {
         //const currentPages = parseInt(req.query.page) || 1;
         const totalProducts = await Product.countDocuments({ isBlocked: false });
         const totalPages = Math.ceil(totalProducts / itemPerPage);
-        console.log("total products:", totalProducts, "total pages:", totalPages);
 
         res.render("shopping-page", {
             user: userData,
