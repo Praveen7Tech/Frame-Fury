@@ -113,7 +113,8 @@ async function start(t) {
         }
       }
       payments.push({ amount, currency })
-      return { status: 200, data: { id: 'order_fixture', amount, currency } }
+      gateway.providerId = payments.filter(x=>x.amount).length > 1 ? 'order_retry' : 'order_fixture'
+      return { status: 200, data: { id: gateway.providerId, amount, currency } }
     }
     if (url === 'https://api.razorpay.com/v1/payments/pay_fixture' && config.method === 'get') {
       payments.push(gateway.status)

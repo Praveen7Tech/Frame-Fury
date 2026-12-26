@@ -246,14 +246,14 @@ test('FrameFury Express baseline', async t => {
     await shop('/placeOrder', { ...order, selectedAddress: user.id }, 400)
     const preview = { couponCode: 'SAVE', subTotal: 800 }
     await shop('/verifyCoupon', { ...preview, couponCode: 'missing' }, 404)
-    await shop('/verifyCoupon', { ...preview, subTotal: 499 }, 400)
+    await shop('/verifyCoupon', { ...preview, subTotal: 499 })
     assert.equal((await shop('/verifyCoupon', preview)).discount, 50)
     assert.equal((await Coupen.findById(coupon.id)).UsageLimit, 3)
     const result = await shop('/placeOrder', { ...order, couponCode: 'SAVE', deliveryMethod: 'fast' })
     assert.match(result.orderId, /^ORD-\d+-\d+$/)
     const saved = await Order.findOne({ orderId: result.orderId })
     assert.deepEqual([saved.subTotal, saved.deliveryCharge, saved.couponDiscount, saved.total,
-      saved.productOfferTotal, saved.paymentStatus, saved.orderStatus], [800,80,50,830,100,'Pending','Pending'])
+      saved.productOfferTotal, saved.paymentStatus, saved.orderStatus], [800,80,50,830,200,'Pending','Pending'])
     assert.equal(saved.address.city, address.city)
     assert.equal(saved.items[0].productName, product.productName)
     assert.equal((await cart()).items.length, 0)
@@ -270,12 +270,12 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await wallet()).balance, 0)
   })
 
-  await t.test('C04–05 • COD rejects 15000 after consuming coupon, accepts 14999', async () => {
+  await t.test('C04–05 • COD rejects 15000 without consuming coupon, accepts 14999', async () => {
     await Product.updateOne({ _id: item.id }, { salePrice: 18812.5 })
     await shop('/addToCart', line)
     await shop('/placeOrder', { ...order, couponCode: 'SAVE' }, 400)
     assert.equal(await Order.countDocuments(), 0)
-    assert.equal((await Coupen.findById(coupon.id)).UsageLimit, 2)
+    assert.equal((await Coupen.findById(coupon.id)).UsageLimit, 3)
     await shop('/removeFromCart?productId=' + item.id, undefined, 200, del)
     await Product.updateOne({ _id: item.id }, { salePrice: 18749 })
     await shop('/addToCart', line)
@@ -284,7 +284,7 @@ test('FrameFury Express baseline', async t => {
   })
 
   const paymentId = 'pay_fixture', orderId = 'order_fixture'
-  const signed = () => ({ ...order, paymentMethod: 'Online', orderId, paymentId,
+  const signed = (orderId = 'order_fixture') => ({ ...order, paymentMethod: 'Online', orderId, paymentId,
     razorpaySignature: createHmac('sha256', process.env.RAZORPAY_SECRET_KEY)
       .update(orderId + '|' + paymentId).digest('hex') })
 
@@ -317,11 +317,13 @@ test('FrameFury Express baseline', async t => {
 
   await t.test('C06 • Razorpay SDK request, signed capture and cart clear (stubbed network)', async () => {
     await shop('/addToCart', line)
-    const remote = await shop('/placeOrderRazorPay', { totalAmount: 800 })
+    const remote = await shop('/placeOrderRazorPay', { ...order, totalAmount: 1 })
     assert.ok(remote.key === process.env.RAZORPAY_ID_KEY)
     assert.equal(remote.orderId, orderId)
     assert.deepEqual(payments[0], { amount: 80000, currency: 'INR' })
     const result = await shop('/verifyRazorPayOrder', signed())
+    assert.equal((await shop('/verifyRazorPayOrder', signed())).orderId,result.orderId)
+    assert.equal(await Order.countDocuments(),1)
     assert.equal(result.success, true)
     assert.equal(payments[1], 'captured')
     const paid = await Order.findOne({ orderId: result.orderId })
@@ -332,6 +334,7 @@ test('FrameFury Express baseline', async t => {
 
   await t.test('C06–07 • dismissed checkout and retry update one order (stubbed network)', async () => {
     await shop('/addToCart', line)
+    await shop('/placeOrderRazorPay',{...order,couponCode:'SAVE'})
     const failed = await shop('/verifyRazorPayOrder', {
       ...order, paymentMethod: 'Online', orderId, paymentId: null, couponCode: 'SAVE' })
     assert.equal(failed.success, false)
@@ -341,8 +344,9 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await Coupen.findOne()).UsageLimit, 3)
     await shop('/oderFailure?orderId=' + failed.orderId)
     assert.match(await shop('/userProfile'), /RePay/)
-    await shop('/verifyRazorPayOrder', { ...signed(), id: saved.id, razorpaySignature: 'invalid' }, 400)
-    const retry = await shop('/verifyRazorPayOrder', { ...signed(), id: saved.id })
+    await shop('/placeOrderRazorPay',{id:saved.id})
+    await shop('/verifyRazorPayOrder', { ...signed('order_retry'), id: saved.id, razorpaySignature: 'invalid' }, 400)
+    const retry = await shop('/verifyRazorPayOrder', { ...signed('order_retry'), id: saved.id })
     assert.equal(retry.orderId, failed.orderId)
     assert.equal(await Order.countDocuments(), 1)
     assert.equal((await Order.findById(saved.id)).paymentStatus, 'Paid')
@@ -351,6 +355,7 @@ test('FrameFury Express baseline', async t => {
 
   await t.test('C06 • uncaptured gateway status persists Failed (stubbed network)', async () => {
     await shop('/addToCart', line)
+    await shop('/placeOrderRazorPay',order)
     gateway.status = 'authorized'
     assert.equal((await shop('/verifyRazorPayOrder', signed())).success, false)
     assert.equal((await Order.findOne()).paymentStatus, 'Failed')
@@ -360,7 +365,7 @@ test('FrameFury Express baseline', async t => {
     await t.test('C06 • remote Razorpay test-mode INR 1 order only', async () => {
       gateway.online = true
       try {
-        const remote = await shop('/placeOrderRazorPay', { totalAmount: 1 }).catch(error => {
+        const remote = await shop('/addMoneyToWallet', { amount: 1 }).catch(error => {
           if (gateway.failure) throw Error('Razorpay sandbox request failed (' + gateway.failure + ')')
           throw error
         })
@@ -445,6 +450,7 @@ test('FrameFury Express baseline', async t => {
     assert.match(await staff('/admin/coupon?page=99'), /RACE/)
     const route = '/admin/coupon/' + added.id
     await staff(route, { amount: 120, expiryDate: expiry, minPurchase: 500, UsageLimit: 1 }, 200, patch)
+    await shop('/addToCart',line)
     const body = { couponCode: 'RACE', subTotal: 500 }
     assert.equal((await shop('/verifyCoupon', body)).discount, 120)
     await Coupen.findByIdAndUpdate(added.id, { UsageLimit: 0 })
@@ -491,7 +497,7 @@ test('FrameFury Express baseline', async t => {
     assert.equal(metrics.categories[0].categoryName, category.name)
     assert.match(await staff('/admin/saleReport'), /800/)
     const totals = await staff('/admin/filterOrder?filterType=daily&page=1&limit=10')
-    assert.deepEqual([totals.orderCount, totals.orderTotal, totals.overallDiscount], [1,800,100])
+    assert.deepEqual([totals.orderCount, totals.orderTotal, totals.overallDiscount], [1,800,200])
     await staff('/admin/filterbyDate', undefined, 400)
     const day = (await Order.findOne()).createdAt.toISOString().slice(0,10)
     const report = await staff('/admin/filterbyDate?startDate=' + day + '&endDate=' + day)
