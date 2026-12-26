@@ -425,6 +425,9 @@ test('FrameFury Express baseline', async t => {
       body.append('images', new Blob([png], { type: 'image/png' }), 'fixture.png')
       return body
     }
+    const invalid = new FormData()
+    invalid.append('images',new Blob(['invalid']),'invalid.png')
+    await staff('/admin/addProducts',invalid,400)
     await staff('/admin/addProducts', upload('Silver', category.name), '/admin/addProducts')
     const saved = await Product.findOne({ productName: 'Silver' })
     const id = saved.id, file = saved.productImage[0]
@@ -447,7 +450,7 @@ test('FrameFury Express baseline', async t => {
     assert.equal((await Product.findById(id)).offerAmount, 0)
     await staff('/admin/deleteImage', { imageNameToServer: file, productIdToServer: id }, 200, del)
     assert.equal(fs.existsSync(path.join(uploads,file)), false)
-    assert.equal(fs.existsSync(path.join(uploads,'resized',file)), true)
+    assert.equal(fs.existsSync(path.join(uploads,'resized',file)), false)
     assert.equal((await Product.findById(id)).productImage.length, 1)
   })
 

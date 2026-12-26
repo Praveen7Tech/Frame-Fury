@@ -352,3 +352,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S11 Upgrade Express sessions upload and HTTP security packages · production build passed, 23 Node tests passed including parent.
 - [x] S6 Rotate sessions verify admin identity and require OAuth state · production build passed, 23 Node tests passed including parent.
 - [x] S7 Enforce CSRF request limits headers and primitive input checks · production build passed, 23 Node tests passed including parent.
+- [x] S8 Bound validate and re-encode product images before storage · production build passed, 23 Node tests passed including parent.

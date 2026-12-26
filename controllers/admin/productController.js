@@ -170,7 +170,7 @@ const updateProduct = async (req, res) => {
         const product = await Product.findOne({ _id: id });
 
         const existingProduct = await Product.findOne({
-            producName: data.productName,
+            productName: data.productName,
             _id: { $ne: id }
         })
 
@@ -213,20 +213,11 @@ const updateProduct = async (req, res) => {
 const deleteImage = async (req, res) => {
     try {
         const { imageNameToServer, productIdToServer } = req.body;
-        const product = await Product.findByIdAndUpdate(productIdToServer, { $pull: { productImage: imageNameToServer } });
-        const imagePath = path.join("public", "uploads", "re-image", imageNameToServer);
-
-        if (fs.existsSync(imagePath)) {
-            try {
-                fs.unlinkSync(imagePath);
-                console.log(`Image ${imageNameToServer} deleted successfully`);
-            } catch (err) {
-                console.error(`Error deleting image: ${err.message}`);
-            }
-        } else {
-            console.log(`Image ${imageNameToServer} not found.`);
-        }
-        res.send({ status: true });
+        if (typeof imageNameToServer !== 'string' || !/^[\w .()-]+\.(png|jpeg|jpg|webp)$/i.test(imageNameToServer)) return res.sendStatus(400)
+        const removed = await Product.updateOne({_id:productIdToServer, productImage:imageNameToServer}, {$pull:{productImage:imageNameToServer}})
+        if(!removed.modifiedCount) return res.sendStatus(404)
+        for(const folder of ['', 'resized']) await fs.promises.rm(path.join('public/uploads/re-image',folder,imageNameToServer),{force:true})
+        res.send({status:true})
     } catch (error) {
         console.error("Error in deleteImage:", error);
         res.redirect("/pageerror");
