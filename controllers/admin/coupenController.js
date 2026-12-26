@@ -61,7 +61,7 @@ const addCopen = async (req, res) => {
             return res.status(400).send("The expiry date must be today or later");
         }
 
-        const existingCoupon = await Coupen.findOne({ name: { $regex: `^${couponCode}$`, $options: "i" } });
+        const existingCoupon = await Coupen.findOne({ name: { $regex: `^${RegExp.escape(couponCode)}$`, $options: "i" } });
         if (existingCoupon) {
             return res.status(400).send("Coupon code already exists");
         }

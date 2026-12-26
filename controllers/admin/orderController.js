@@ -11,7 +11,7 @@ const orderList = async (req, res) => {
         let query = {};
 
         if (search) {
-            query = { orderId: { $regex: search, $options: "i" } }; 
+            query = { orderId: { $regex: RegExp.escape(search), $options: "i" } }; 
         }
 
         const order = await Order.find(query)

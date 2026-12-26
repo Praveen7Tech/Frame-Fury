@@ -12,8 +12,8 @@ const customerInfo = async (req, res) => {
         const userData = await User.find({
             isAdmin: false,
             $or: [
-                { name: { $regex: ".*" + search + ".*", $options: "i" } },
-                { email: { $regex: ".*" + search + ".*", $options: "i" } }
+                { name: { $regex: RegExp.escape(search), $options: "i" } },
+                { email: { $regex: RegExp.escape(search), $options: "i" } }
             ]
         })
             .sort({createdon:-1})
@@ -24,8 +24,8 @@ const customerInfo = async (req, res) => {
         const count = await User.countDocuments({
             isAdmin: false,
             $or: [
-                { name: { $regex: ".*" + search + ".*", $options: "i" } },
-                { email: { $regex: ".*" + search + ".*", $options: "i" } }
+                { name: { $regex: RegExp.escape(search), $options: "i" } },
+                { email: { $regex: RegExp.escape(search), $options: "i" } }
             ]
         });
 

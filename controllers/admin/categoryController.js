@@ -33,7 +33,7 @@ const categoryInfo = async (req, res) => {
 const addCategory = async (req, res) => {
     const { name, description } = req.body;
     try {
-        const existingCategory = await Category.findOne({ name: { $regex: ".*" + name + ".*", $options: "i" } });
+        const existingCategory = await Category.findOne({ name: { $regex: RegExp.escape(name), $options: "i" } });
         console.log("name",existingCategory)
         if (existingCategory) {
             return res.status(STATUS_CODE.BAD_REQUEST).json({ error: MESSAGES.CATEGORY_ALREADY_EXISTS });
@@ -91,7 +91,7 @@ const updateCategory = async (req, res) => {
         const id = req.params.id;
         const { categoryName, description } = req.body;
         const existingCategory = await Category.findOne({
-            name: {$regex: ".*"+ categoryName +".*",$options: "i"},
+            name: {$regex: RegExp.escape(categoryName),$options: "i"},
             _id: { $ne: id } // Exclude the current category 
         });
 

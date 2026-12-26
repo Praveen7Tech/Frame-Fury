@@ -547,7 +547,7 @@ const SearchProducts = async (req, res) => {
             );
         } else {
             searchResult = await Product.find({
-                productName: { $regex: ".*" + search + ".*", $options: "i" },
+                productName: { $regex: RegExp.escape(search), $options: "i" },
                 isBlocked: false,
                 category: { $in: categoryId }
             })

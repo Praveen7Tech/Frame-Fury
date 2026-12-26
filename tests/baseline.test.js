@@ -209,6 +209,7 @@ test('FrameFury Express baseline', async t => {
     assert.match(second, /Zinc 0/)
     assert.doesNotMatch(second, /Amber Road/)
     assert.match(await shop('/search', { query: 'zINc' }, 200, form), /Zinc 11/)
+    assert.doesNotMatch(await shop('/search',{query:'Amber.'}),/Amber Road/)
     const asc = await shop('/filterByName?sort=aA-zZ')
     assert.ok(asc.indexOf('Amber Road') >= 0 && asc.indexOf('Amber Road') < asc.indexOf('Zinc 0'))
     assert.doesNotMatch(await shop('/filterByName?sort=zZ-aA'), /Amber Road/)

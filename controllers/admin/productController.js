@@ -89,7 +89,7 @@ const getAllProducts = async (req, res) => {
 
         const productData = await Product.find({
             $or: [
-                { productName: { $regex: new RegExp(".*" + search + ".*", "i") } },
+                { productName: { $regex: new RegExp(RegExp.escape(search), "i") } },
             ],
         })
             .sort({ createdOn: -1 })
@@ -100,7 +100,7 @@ const getAllProducts = async (req, res) => {
 
         const count = await Product.find({
             $or: [
-                { productName: { $regex: new RegExp(".*" + search + ".*", "i") } },
+                { productName: { $regex: new RegExp(RegExp.escape(search), "i") } },
             ],
         }).countDocuments();
 
