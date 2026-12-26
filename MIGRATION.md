@@ -361,3 +361,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] U01 U02 Render gallery layout navigation information and errors with Next · production build passed, 23 Node tests passed including parent.
 - [x] U03 U09 Build Midnight Garage hero and server-rendered featured gallery · production build passed, 23 Node tests passed including parent.
 - [x] U04 through U07 Migrate catalogue filters search and paging · production build passed, 23 Node tests passed including parent.
+- [x] U08 Migrate framed artwork detail zoom and related prints · production build passed, 23 Node tests passed including parent.
