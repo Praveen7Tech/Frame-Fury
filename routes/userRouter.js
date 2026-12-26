@@ -39,9 +39,9 @@ router.get(
   "/auth/google/callback",
   passport.authenticate("google", { failureRedirect: "/signup" }),
   (req, res) => {
-    console.log("Authenticated User:", req.user); // Debug user data
     if (req.user) {
-      req.session.user = req.user;
+      const {id,name,email}=req.user
+      req.session.user = {_id:id,name,email};
       res.redirect("/");
     } else {
       res.redirect("/signup");

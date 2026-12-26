@@ -8,6 +8,7 @@ const Wallet = require("../models/walletSchema")
 passport.use(
   new GoogleStrategy(
     {
+      state: true,
       clientID: process.env.GOOGLE_CLIEND_ID,
       clientSecret: process.env.GOOGLE_CLIEND_SECRET,
       callbackURL: process.env.NODE_ENV ==='production' ? process.env.GOOGLE_AUTH_CALLBACK_URL:"/auth/google/callback",
@@ -16,8 +17,7 @@ passport.use(
       try {
         const existingUser = await User.findOne({ email: profile.emails[0].value });
 
-        console.log("authy", profile)
-        if (existingUser && !existingUser.googleId) {
+        if (existingUser && (existingUser.isBlocked || existingUser.isAdmin || existingUser.googleId !== profile.id)) {
           // Email is registered but not with Google
           return done(null, false, { message: "Email already registered. Please log in using credentials." });
         }
@@ -26,7 +26,7 @@ passport.use(
 
         if (user) {
           // User exists, proceed
-          return done(null, user);
+          return done(null, user.isBlocked || user.isAdmin ? false : user);
         } else if (!existingUser) {
           // New Google user, create and save
           user = new User({
@@ -35,9 +35,7 @@ passport.use(
             googleId: profile.id,
           });
           await user.save();
-          console.log("id--", user._id)
           let wallet = await Wallet.findOne({ userId: user._id })
-          console.log("wall", wallet);
           if (!wallet) {
             wallet = new Wallet({
               userId: user._id,
@@ -45,7 +43,6 @@ passport.use(
             })
 
             await wallet.save();
-            console.log("wallet created for auth user")
           }
 
           return done(null, user);

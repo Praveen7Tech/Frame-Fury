@@ -238,15 +238,16 @@ const login = async (req, res) => {
             return res.render("login", { message: "User is blocked by admin" })
         }
 
-        const passwordMatch = await bcrypt.compare(password, findUser.password);
+        const passwordMatch = findUser.password && await bcrypt.compare(password, findUser.password);
         if (!passwordMatch) {
             return res.render("login", { message: "Incorrect password" });
         }
 
-        // dynamically showing wishlist count
+        const returnTo = req.session.returnTo || '/'
+        await new Promise((resolve,reject)=>req.session.regenerate(err=>err?reject(err):resolve()))
         const wishlist = await Wishlist.findOne({ userId: findUser._id }).populate({
             path: "products.productId",
-            populate: { path: "category", select: "isBlocked" },
+            populate: { path: "category", select: "isListed" },
           });
           
           // Check if the wishlist exists
@@ -256,7 +257,7 @@ const login = async (req, res) => {
                 const category = product?.category;
           
                 // Exclude blocked products or products in blocked categories
-                return product && !product.isBlocked && category && !category.isBlocked;
+                return product && !product.isBlocked && category && category.isListed;
               }).length)
             : 0;
           
@@ -283,7 +284,7 @@ const login = async (req, res) => {
 
             await wallet.save()
         }
-        const returnTo = req.session.returnTo || "/";
+        
         delete req.session.returnTo;
         return res.redirect(returnTo)
     } catch (error) {

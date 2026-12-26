@@ -27,13 +27,14 @@ const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        const admin = await User.findOne({ email, isAdmin: true });
+        const admin = await User.findOne({ email, isAdmin: true, isBlocked:false });
 
         if (admin) {
             const passwordMatch = await bcrypt.compare(password, admin.password);
 
             if (passwordMatch) {
-                req.session.admin = true;
+                await new Promise((resolve,reject)=>req.session.regenerate(err=>err?reject(err):resolve()))
+                req.session.admin = admin.id;
                 return res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.LOGIN_SUCCESS });
             } else {
                 return res.status(STATUS_CODE.BAD_REQUEST).json({ success: false, message: MESSAGES.INCORRECT_PASSWORD });

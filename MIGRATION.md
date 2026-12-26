@@ -350,3 +350,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S4 Price checkout on the server and bind captured payments to orders · production build passed, 23 Node tests passed including parent.
 - [x] S5 Guard stock reservation order transitions and refunds atomically · production build passed, 23 Node tests passed including parent.
 - [x] S11 Upgrade Express sessions upload and HTTP security packages · production build passed, 23 Node tests passed including parent.
+- [x] S6 Rotate sessions verify admin identity and require OAuth state · production build passed, 23 Node tests passed including parent.

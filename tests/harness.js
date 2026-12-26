@@ -160,6 +160,7 @@ function browser(origin) {
     if (set) cookie = set.split(';')[0]
     const bytes = Buffer.from(await res.arrayBuffer())
     const label = method + ' ' + route
+    if (expected === 'oauth') return new URL(res.headers.get('location')).searchParams.get('state')
     if (typeof expected === 'string') {
       assert.equal(res.status, 302, label)
       assert.equal(res.headers.get('location'), expected, label)

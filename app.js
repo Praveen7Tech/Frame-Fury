@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const dotenv = require("dotenv");
 //const flash = require("connect-flash")
+const { MongoStore } = require("connect-mongo")
 const session = require("express-session");
 const passport = require("./config/passport")
 dotenv.config();
@@ -16,12 +17,15 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1)
 app.use(session({
+    store: MongoStore.create({clientPromise: require("mongoose").connection.asPromise().then(db=>db.getClient())}),
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
         httpOnly: true,
         maxAge: 72 * 60 * 60 * 1000
     }
