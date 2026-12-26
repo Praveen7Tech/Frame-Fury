@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+@source "./";
+@theme { --color-carbon:#0d0e10; --color-race:#ff582d; --color-paper:#f6f4ef; --color-metal:#a9abb1; }
+body { background:var(--color-carbon); color:var(--color-paper); font: 16px/1.6 system-ui,sans-serif }
+:focus-visible{outline:3px solid var(--color-race);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

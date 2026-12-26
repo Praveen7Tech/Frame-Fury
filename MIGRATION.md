@@ -278,4 +278,68 @@ Use **Midnight garage gallery** throughout. Define near-black carbon, off-white 
 - [ ] G03 Run the full regression suite and production build after each slice. Fix regressions, attach evidence and update this checklist. Remove an old view only once the replacement passes, rerun gates after removal, then commit. Keep per-route fallback until cutover and revert the affected commit if needed. Avoid broad staging of uploads.
 - [ ] G04 Smoke-test the built app on the same origin. Update README with installation, development, test, build/start, environment names, callbacks and upload storage. Provide final proof by ID, changes, known failures and untested items. No release sign-off until all required checks pass.
 
-**Stop here for approval.** No implementation, baseline tests or production build have been performed.
+Phase 1 and Phase 2 approved. See [baseline results](tests/BASELINE.md). Original checklist remains a specification. Individual checks below record implementation evidence.
+
+## ISSUES · pre-migration review, 26 December 2026
+
+Source review against 15165ab. Priorities reflect impact. No production data inspection or active probes. The original inventory above records prior behavior, including defects. Approved exceptions include authorization, OTP, CSRF, validation, link, checkout, pricing and refund fixes, Razorpay-only top-ups, and two new collections for sessions and payment attempts. Test with synthetic data only.
+
+| ID | Severity | File | Impact and proposed correction |
+|---|---|---|---|
+| S1 | Critical | controllers/user/profileController.js, userController.js | Password writes depend on session email without proof of verification. OTPs are shared and logged. Bcrypt cost 10 is used but the signup session contains a plaintext password. Hash before storing, bind random codes to purpose, identity and expiry, limit attempts and require single-use authorization. Remove sensitive logging. |
+| S2 | Critical | controllers/user/orderController.js, profileController.js, checkoutcontroller.js | Address mutations, orders and retries are inconsistently scoped. Require session ownership at every lookup and mutation, including refund recipient. Cart and wishlist use session IDs. Add cross-account regression coverage. |
+| S3 | Critical | controllers/user/walletController.js, views/user/wallet.ejs | Unsettled amounts credit balances and sensitive payment details are stored. Replace with captured, server-bound Razorpay top-ups. Do not display old details. Existing records need separate owner-led review before any cleanup. |
+| S4 | Critical | controllers/user/checkoutcontroller.js | Browser amounts influence gateway orders and wallet checks. HMAC alone lacks user, amount and replay binding. Price on server, bind to provider ID, verify captured amount/currency/status, use durable uniqueness and transactions. No existing webhook endpoint. Never accept an unsigned callback as settlement. |
+| S5 | High | controllers/user/cartController.js, orderController.js, controllers/admin/orderController.js | Stock is reserved in multiple writes. Refunds can repeat or use failed payments. Enforce quantity bounds, conditional reservations, valid transitions and idempotent stock and balance changes. |
+| S6 | High | app.js, config/passport.js, middlewares/auth.js | Memory sessions, no explicit SameSite, secure false, role flag and unsafe returnTo. Rotate on login, persist sessions, use secure production cookies, verify admin ID, allow local destinations only. No JWT implementation. |
+| S7 | High | app.js, routes, views | No explicit CSRF or login throttling, missing defensive headers. No permissive CORS middleware found. Require session tokens, same-origin checks, OAuth state, rate limits and security headers. |
+| S8 | High | helpers/multer.js, controllers/admin/productController.js | Original names and unconstrained uploads, inconsistent image copies and deletion paths. Bound size and count, validate decoded image, randomize names and constrain deletions to product files. |
+| S9 | High | controllers/user/userController.js, controllers/admin/*.js, views/admin/dashboard.ejs | Query type confusion, unescaped regex searches and dynamic HTML can expose records or execute unwanted markup. Validate primitive inputs, escape search, render text through React and avoid raw HTML. |
+| S10 | High | controllers/user/userController.js | Referral wallet query lacks recipient. Credit only the referrer and avoid repeat grants. |
+| S11 | Critical | package-lock.json | Initial npm audit after Next installation reported 29 entries including 6 critical, 15 high, 6 moderate and 2 low. Upgrade affected dependency groups, remove obsolete packages, rerun clean audit. |
+| S12 | Medium | controllers/user/userController.js, views/partials, routes, app.js | Missing limited-edition lookup can break catalogue, links use wrong paths, templates include inert controls and some errors hang. Use null-safe rendering, canonical links and explicit error responses. |
+| S13 | Medium | app.js, controllers, .gitignore | Secrets and OTPs must stay out of logs. Limited history checks for tracked .env and common credential patterns returned no matches. This is not proof of absence. Rotate credentials if exposed, and invalidate logged OTPs. |
+
+### Dependency inventory
+
+Baseline direct versions from the committed lockfile. Target versions queried from the npm registry latest endpoint. A dash indicates a candidate or newly added package. The original lockfile also lists the exact transitive tree. Node 22.18.0 → 26.15.1 per the [Node release index](https://nodejs.org/dist/index.json), npm target 12.2.3. Local disposable MongoDB 8.0.1. Configured server reported 8.0.40-patch-1d3ae863dea via version-only buildInfo. No database upgrade.
+
+| Package | Baseline | Registry stable |
+|---|---|---|
+| [@playwright/test](https://registry.npmjs.org/@playwright/test/latest) | - | 1.66.1 |
+| [@tailwindcss/postcss](https://registry.npmjs.org/@tailwindcss/postcss/latest) | - | 4.3.5 |
+| [autoprefixer](https://registry.npmjs.org/autoprefixer/latest) | - | 10.7.1 |
+| [axios](https://registry.npmjs.org/axios/latest) | 1.7.9 | 1.23.0 |
+| [bcrypt](https://registry.npmjs.org/bcrypt/latest) | 5.1.1 | 6.0.0 |
+| [chart.js](https://registry.npmjs.org/chart.js/latest) | 4.4.7 | 4.6.4 |
+| [connect-flash](https://registry.npmjs.org/connect-flash/latest) | 0.1.1 | 0.1.1 |
+| [connect-mongo](https://registry.npmjs.org/connect-mongo/latest) | - | 6.0.0 |
+| [dotenv](https://registry.npmjs.org/dotenv/latest) | 16.4.5 | 18.0.10 |
+| [ejs](https://registry.npmjs.org/ejs/latest) | 3.1.10 | 7.0.2 |
+| [exceljs](https://registry.npmjs.org/exceljs/latest) | 4.4.0 | 4.4.0 |
+| [express-rate-limit](https://registry.npmjs.org/express-rate-limit/latest) | - | 8.7.6 |
+| [express-session](https://registry.npmjs.org/express-session/latest) | 1.18.1 | 1.19.0 |
+| [express](https://registry.npmjs.org/express/latest) | 4.21.1 | 5.3.0 |
+| [helmet](https://registry.npmjs.org/helmet/latest) | - | 9.0.0 |
+| [html2canvas](https://registry.npmjs.org/html2canvas/latest) | 1.4.1 | 1.4.1 |
+| [jspdf](https://registry.npmjs.org/jspdf/latest) | 2.5.2 | 4.2.1 |
+| [lucide-react](https://registry.npmjs.org/lucide-react/latest) | - | 1.96.0 |
+| [mongodb](https://registry.npmjs.org/mongodb/latest) | 6.11.0 | 8.0.0 |
+| [mongoose](https://registry.npmjs.org/mongoose/latest) | 8.8.3 | 9.13.6 |
+| [multer](https://registry.npmjs.org/multer/latest) | 1.4.5-lts.1 | 2.5.0 |
+| [next](https://registry.npmjs.org/next/latest) | - | 16.5.3 |
+| [nodemailer](https://registry.npmjs.org/nodemailer/latest) | 6.9.16 | 11.4.0 |
+| [nodemon](https://registry.npmjs.org/nodemon/latest) | 3.1.7 | 3.1.14 |
+| [passport-google-oauth20](https://registry.npmjs.org/passport-google-oauth20/latest) | 2.0.0 | 2.0.0 |
+| [passport](https://registry.npmjs.org/passport/latest) | 0.7.0 | 0.7.0 |
+| [pdfkit](https://registry.npmjs.org/pdfkit/latest) | 0.16.0 | 0.21.0 |
+| [postcss](https://registry.npmjs.org/postcss/latest) | - | 8.5.35 |
+| [razorpay](https://registry.npmjs.org/razorpay/latest) | 2.9.5 | 2.9.9 |
+| [react-dom](https://registry.npmjs.org/react-dom/latest) | - | 19.3.1 |
+| [react](https://registry.npmjs.org/react/latest) | - | 19.3.1 |
+| [sharp](https://registry.npmjs.org/sharp/latest) | 0.33.5 | 0.35.6 |
+| [tailwindcss](https://registry.npmjs.org/tailwindcss/latest) | - | 4.3.5 |
+| [uuid](https://registry.npmjs.org/uuid/latest) | 11.0.3 | 14.0.3 |
+
+Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with React and React DOM for SSR and hydration. [Tailwind and its PostCSS adapter](https://tailwindcss.com/docs/installation/framework-guides/nextjs) compile tokens and utilities. Autoprefixer is unnecessary with Tailwind 4. Lucide React supplies interface icons. Playwright Test drives browser journeys. Helmet supplies response headers, express-rate-limit limits abuse and connect-mongo persists sessions. Review [Express 5 changes](https://expressjs.com/en/guide/migrating-5/), [Mongoose 9 migration](https://mongoosejs.com/docs/migrating_to_9.html) and [server compatibility](https://mongoosejs.com/docs/compatibility.html) before cutover. Remove unused packages rather than shipping dormant integrations.
+- [x] Set up Node LTS and stable Next React Tailwind build · production build passed, all Node tests passed including parent.
