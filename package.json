@@ -45,5 +45,8 @@
   },
   "engines": {
     "node": ">=26.15.1 <27"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }
