@@ -21,6 +21,7 @@ router.get("/", userController.loadHomepage)
 router.get("/shoppingPage", userAuth, userController.shoppingPage)
 router.get("/filter", userAuth, userController.filterProduct)
 router.get("/filterPrice", userAuth, userController.filterByPrice)
+router.get("/search", userAuth, userController.SearchProducts)
 router.post("/search", userAuth, userController.SearchProducts)
 
 //sort by alphabetic order

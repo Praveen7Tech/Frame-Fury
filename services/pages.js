@@ -5,7 +5,7 @@ const store = globalThis.frameFuryPages = new AsyncLocalStorage()
 const frontend = next({dev:process.env.FRAME_DEV==='1',dir:process.env.FRAME_BUILD_DIR || process.cwd(),webpack:true})
 let ready
 function prepare(){return ready ||= frontend.prepare()}
-const migrated = new Set(['home','about','contact','page-404','admin-error'])
+const migrated = new Set(['shopping-page','home','about','contact','page-404','admin-error'])
 const privateFields = new Set(['password','hash','googleId','searchHistory','__v','additionalDetails','userDataSecret'])
 function safeData(data){
   return JSON.parse(JSON.stringify(data,(key,value)=> privateFields.has(key) || (key==='userId' && Array.isArray(value)) ? undefined : value))
@@ -21,7 +21,8 @@ function install(app){
     res.page = async (view,data={})=>{
       if (!migrated.has(view)) return render(view,data)
       try{
-        const page = {view, path:req.path, query:req.query, admin:req.originalUrl.startsWith('/admin'),
+        if(view==='shopping-page') data.wishList=(await require('../models/wishListSchema').findOne({userId:req.user._id}))?.products.map(x=>String(x.productId))||[]
+        const page = {view, path:req.originalUrl.split('?')[0], query:req.query, admin:req.originalUrl.startsWith('/admin'),
           customer:req.session.user?.name, cartCount:req.session.cartCount || 0,
           wishListCount:req.session.wishListCount || 0, data:safeData(data)}
         if(req.get('accept')?.includes('application/json')) return res.json(page)

@@ -1,3 +1,4 @@
+import Catalogue from './Catalogue'
 import {Home} from './gallery'
 import Shell,{Heading} from './Shell'
 import Missing from './not-found'
@@ -20,6 +21,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["shopping-page"].includes(page.view))return <Catalogue page={page}/>
   if (["home"].includes(page.view))return <Home data={page.data}/>
   return <Info view={page.view}/>
 }

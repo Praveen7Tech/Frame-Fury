@@ -315,6 +315,7 @@ const shoppingPage = async (req, res) => {
         const categories = await Category.find({ isListed: true });
         const categoryId = categories.map((category) => category._id.toString());
 
+        delete req.session.filterProduct
         const page = parseInt(req.query.page) || 1;
         const limit = 12;
         const skip = (page - 1) * limit;
@@ -371,8 +372,9 @@ const filterProduct = async (req, res) => {
             isBlocked: false,
         };
 
+        query.category = {$in:categoryId};
         if (findCategory) {
-            query.category = findCategory._id;
+            query.category = findCategory.isListed ? findCategory._id : {$in:[]};
         }
 
         let findProduct = await Product.find(query)
@@ -534,7 +536,7 @@ const SearchProducts = async (req, res) => {
     try {
         const user = req.session.user;
         const userData = await User.findOne({ _id: user });
-        const search = req.body.query;
+        const search = String(req.body?.query ?? req.query.query ?? '').slice(0,100);
 
         const categories = await Category.find({ isListed: true });
         const categoryId = categories.map(category => category._id.toString());
@@ -542,7 +544,8 @@ const SearchProducts = async (req, res) => {
         let searchResult = [];
         if (req.session.filterProduct && req.session.filterProduct.length > 0) {
 
-            searchResult = req.session.filterProduct.filter(product =>
+            const scoped = await Product.find({_id:{$in:req.session.filterProduct.map(x=>x._id)},isBlocked:false,category:{$in:categoryId}}).populate("category","categoryOffer name").lean()
+            searchResult = scoped.filter(product =>
                 product.productName.toLowerCase().includes(search.toLowerCase())
             );
         } else {
@@ -662,7 +665,7 @@ const filterByName = async (req, res) => {
         // Pagination logic
         //const itemPerPage = 12;
         //const currentPages = parseInt(req.query.page) || 1;
-        const totalProducts = await Product.countDocuments({ isBlocked: false });
+        const totalProducts = await Product.countDocuments({ isBlocked: false, category:{$in:categoryListed} });
         const totalPages = Math.ceil(totalProducts / itemPerPage);
 
         res.page("shopping-page", {
