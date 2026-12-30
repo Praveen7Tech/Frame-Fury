@@ -5,7 +5,7 @@ const store = globalThis.frameFuryPages = new AsyncLocalStorage()
 const frontend = next({dev:process.env.FRAME_DEV==='1',dir:process.env.FRAME_BUILD_DIR || process.cwd(),webpack:true})
 let ready
 function prepare(){return ready ||= frontend.prepare()}
-const migrated = new Set(['customers','orderList','referal-page','profile','wallet','add-address','edit-address','order-details','order-view','order-statusEdit','checkout','order-success','order-failure','cart','wishList','login','signup','verify-otp','forget-pass-emailVerify','forgotPass-otpVerify','reset-password','change-password','verify-pass-otp','new-password','admin-login','product-details','shopping-page','home','about','contact','page-404','admin-error'])
+const migrated = new Set(['category','edit-category','customers','orderList','referal-page','profile','wallet','add-address','edit-address','order-details','order-view','order-statusEdit','checkout','order-success','order-failure','cart','wishList','login','signup','verify-otp','forget-pass-emailVerify','forgotPass-otpVerify','reset-password','change-password','verify-pass-otp','new-password','admin-login','product-details','shopping-page','home','about','contact','page-404','admin-error'])
 const privateFields = new Set(['password','hash','googleId','searchHistory','__v','additionalDetails','userDataSecret'])
 function safeData(data){
   return JSON.parse(JSON.stringify(data,(key,value)=> privateFields.has(key) || (key==='userId' && Array.isArray(value)) ? undefined : value))

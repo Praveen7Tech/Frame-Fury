@@ -34,7 +34,7 @@ const addCategory = async (req, res) => {
     const { name, description } = req.body;
     try {
         const existingCategory = await Category.findOne({ name: { $regex: RegExp.escape(name), $options: "i" } });
-        console.log("name",existingCategory)
+
         if (existingCategory) {
             return res.status(STATUS_CODE.BAD_REQUEST).json({ error: MESSAGES.CATEGORY_ALREADY_EXISTS });
         }
@@ -44,7 +44,7 @@ const addCategory = async (req, res) => {
             description,
         });
         await newCategory.save();
-        console.log("New category added:", newCategory);
+
         return res.json({ message: MESSAGES.CATEGORY_ADDED_SUCCESS });
     } catch (error) {
         console.error("Error adding category:", error);
@@ -55,7 +55,7 @@ const addCategory = async (req, res) => {
 const listCategory = async (req, res) => {
     try {
         let id = req.body.id;
-        console.log("id",id)
+
         await Category.updateOne({ _id: id }, { $set: { isListed: true } });
         res.json({success:true})
     } catch (error) {
@@ -66,7 +66,7 @@ const listCategory = async (req, res) => {
 const unlistCategory = async (req, res) => {
     try {
         let id = req.body.id;
-        console.log("id2",id)
+
         await Category.updateOne({ _id: id }, { $set: { isListed: false } });
         res.json({success:true})
     } catch (error) {
@@ -125,16 +125,17 @@ const updateCategory = async (req, res) => {
 const addOffer = async (req, res) => {
     try {
         const { categoryId, amount } = req.body;
-        console.log("cat id-", categoryId);
-        console.log("amount - ", amount)
+        if (!(Number(amount)>0 && Number(amount)<=100)) return res.status(400).send('Enter a discount up to 100%')
+
+
         const category = await Category.findById(categoryId);
-        console.log("cat -", category);
+
 
         category.categoryOffer = amount;
-        category.save();
+        await category.save();
 
         res.status(STATUS_CODE.OK).send(MESSAGES.CATEGORY_OFFER_ADDED_SUCCESS)
-        console.log("category offer added succesfully")
+
     } catch (error) {
         console.error("Error in adding cat offer", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_ADDING_CATEGORY_OFFER)
@@ -145,16 +146,17 @@ const addOffer = async (req, res) => {
 const editOffer = async (req, res) => {
     try {
         const { categoryId, amount } = req.body;
-        console.log("body ", req.body);
+        if (!(Number(amount)>0 && Number(amount)<=100)) return res.status(400).send('Enter a discount up to 100%')
+
 
         const category = await Category.findById(categoryId);
-        console.log("cat - ", category);
+
 
         category.categoryOffer = amount;
-        category.save();
+        await category.save();
 
         res.status(STATUS_CODE.OK).send(MESSAGES.CATEGORY_OFFER_UPDATED_SUCCESS)
-        console.log("category offer updated succesfully");
+
 
     } catch (error) {
         console.error("Error in updating cat offer");

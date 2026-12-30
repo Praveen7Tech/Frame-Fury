@@ -412,6 +412,7 @@ test('FrameFury Express baseline', async t => {
     assert.doesNotMatch(await shop('/'), /Racing/)
     await staff('/admin/listCategory', { id }, 200, patch)
     assert.match(await shop('/'), /Racing/)
+    await staff('/admin/addOffer',{categoryId:id,amount:101},400)
     await staff('/admin/addOffer', { categoryId: id, amount: 25 })
     await eventually(async () => (await Category.findById(id)).categoryOffer, 25)
     await staff('/admin/editOffer', { categoryId: id, amount: 30 }, 200, put)

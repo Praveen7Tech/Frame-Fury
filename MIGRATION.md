@@ -368,3 +368,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] C10 C11 C12 A08 Migrate invoices order detail returns and status changes · production build passed, 23 Node tests passed including parent.
 - [x] U11 U15 U16 C09 Migrate order history profile addresses referrals and wallet · production build passed, 23 Node tests passed including parent.
 - [x] A03 A08 A10 Migrate customer access order search and referral lists · production build passed, 23 Node tests passed including parent.
+- [x] A04 A05 Migrate category visibility editing and offers · production build passed, 23 Node tests passed including parent.

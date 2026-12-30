@@ -15,7 +15,7 @@ const productAddpage = async (req, res) => {
         res.page("product-add", {
             cat: category
         });
-        //console.log("Categories:", category);
+
     } catch (error) {
         res.redirect("/pageerror");
     }
@@ -23,7 +23,7 @@ const productAddpage = async (req, res) => {
 
 const addProducts = async (req, res) => {
     try {
-        console.log("Request Body:", req.body);
+
 
         const products = req.body;
         const productExist = await Product.findOne({ productName: products.productName });
@@ -150,7 +150,7 @@ const editProduct = async (req, res) => {
         const id = req.query.id;
         const product = await Product.findOne({ _id: id }).populate("category")
         const category = await Category.find({});
-        console.log("Category: ", category)
+
 
         res.page("edit-product", {
             product: product,
@@ -166,7 +166,7 @@ const updateProduct = async (req, res) => {
     try {
         const id = req.params.id;
         const data = req.body;
-        console.log("dta", data)
+
         const product = await Product.findOne({ _id: id });
 
         const existingProduct = await Product.findOne({
@@ -227,19 +227,19 @@ const deleteImage = async (req, res) => {
 const addOffer = async (req, res) => {
     try {
         const { productId, amount } = req.body;
+        if (!(Number(amount)>0 && Number(amount)<=100)) return res.status(400).send('Enter a discount up to 100%')
 
-        console.log("product-id", productId);
-        console.log("amount -", amount)
+
 
         const product = await Product.findById(productId);
-        console.log("product - ", product);
+
 
         product.offer = amount;
         product.offerAmount = Math.floor(product.salePrice * amount / 100)
-        product.save();
+        await product.save();
 
         res.status(STATUS_CODE.OK).send(MESSAGES.OFFER_ADDED_SUCCESS)
-        console.log("offer added successfully")
+
     } catch (error) {
         console.error("error in adding offer", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_ADDING_OFFER)
@@ -250,14 +250,15 @@ const addOffer = async (req, res) => {
 const editOffer = async (req, res) => {
     try {
         const { productId, amount } = req.body;
+        if (!(Number(amount)>0 && Number(amount)<=100)) return res.status(400).send('Enter a discount up to 100%')
         const product = await Product.findById(productId)
 
         product.offer = amount;
         product.offerAmount = Math.ceil(product.salePrice * amount / 100)
-        product.save();
+        await product.save();
 
         res.status(STATUS_CODE.OK).send(MESSAGES.OFFER_UPDATED_SUCCESS)
-        console.log("offer updated succesfully.")
+
     } catch (error) {
         console.error("RError in updating product offer", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_UPDATING_OFFER);
@@ -278,7 +279,7 @@ const removeOffer = async (req, res) => {
         await product.save();
 
         res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.PRODUCT_OFFER_REMOVED_SUCCESSFULLY })
-        console.log("product offer removed successfull")
+
     } catch (error) {
         console.error("Error in remove product offer", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR })
