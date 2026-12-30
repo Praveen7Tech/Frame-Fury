@@ -1,3 +1,4 @@
+import Profile from './Profile'
 import Order from './Order'
 import Checkout from './Checkout'
 import Cart from './Cart'
@@ -26,6 +27,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["profile","wallet","add-address","edit-address"].includes(page.view))return <Profile page={page}/>
   if (["order-details","order-view","order-statusEdit"].includes(page.view))return <Order page={page}/>
   if (["checkout","order-success","order-failure"].includes(page.view))return <Checkout page={page}/>
   if (["cart","wishList"].includes(page.view))return <Cart page={page}/>

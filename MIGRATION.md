@@ -366,3 +366,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] U17 C01 C02 Migrate cart and wishlist controls · production build passed, 23 Node tests passed including parent.
 - [x] C03 through C08 Migrate delivery coupons and verified checkout · production build passed, 23 Node tests passed including parent.
 - [x] C10 C11 C12 A08 Migrate invoices order detail returns and status changes · production build passed, 23 Node tests passed including parent.
+- [x] U11 U15 U16 C09 Migrate order history profile addresses referrals and wallet · production build passed, 23 Node tests passed including parent.

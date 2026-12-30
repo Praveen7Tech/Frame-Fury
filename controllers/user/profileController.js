@@ -278,6 +278,7 @@ const addressPage = async (req, res) => {
 
 
 const addAddress = async (req, res) => {
+    if (!['Home','Office'].includes(req.body.addressType) || !/^\d{6}$/.test(req.body.pincode) || !['phone','altPhone'].every(k=>/^\d{10}$/.test(req.body[k])) || !['name','city','landMark','state'].every(k=>req.body[k]?.trim())) return res.sendStatus(400)
     try {
         const {
             addressType,
@@ -345,6 +346,7 @@ const editAddress = async (req, res) => {
 }
 
 const updateAddress = async (req, res) => {
+    if (!['Home','Office'].includes(req.body.addressType) || !/^\d{6}$/.test(req.body.pincode) || !['phone','altPhone'].every(k=>/^\d{10}$/.test(req.body[k])) || !['name','city','landMark','state'].every(k=>req.body[k]?.trim())) return res.sendStatus(400)
     try {
         const data = req.body;
         const addressId = req.query.id;
@@ -412,7 +414,9 @@ const profileUpdate = async (req, res) => {
         const userId = req.session.user;
 
 
+        if (!name?.trim() || !/^\d{10}$/.test(phone)) return res.sendStatus(400)
         await User.findByIdAndUpdate(userId, { name, phone });
+        req.session.user.name = name
         res.redirect("/userProfile")
     } catch (error) {
         console.error("Error in profile update");
