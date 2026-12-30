@@ -15,6 +15,7 @@
   "description": "",
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",
+    "@radix-ui/react-alert-dialog": "^1.2.8",
     "@tailwindcss/postcss": "^4.3.5",
     "axios": "^1.23.0",
     "bcrypt": "^6.0.0",
@@ -40,6 +41,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
+    "sonner": "^2.0.8",
     "tailwindcss": "^4.3.5",
     "write-excel-file": "^4.1.24"
   },

@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { request } from './actions'
 import { pay, resultPage } from './pay'
@@ -37,7 +38,9 @@ function Form({ cart, addresses, coupon, subTotal }) {
     fail('')
     try {
       apply((await request('/verifyCoupon', { couponCode: code.trim() })).discount)
+      toast.success('Coupon applied')
     } catch (err) {
+      toast.error(err.message)
       fail(err.message)
     } finally {
       set(false)
@@ -56,6 +59,7 @@ function Form({ cart, addresses, coupon, subTotal }) {
           : await request(data.paymentMethod === 'COD' ? '/placeOrder' : '/placeOrderWallet', data)
       resultPage(result)
     } catch (err) {
+      toast.error(err.message)
       fail(err.message)
       set(false)
     }

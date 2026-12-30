@@ -1,4 +1,7 @@
 'use client'
+import { toast } from 'sonner'
+import * as Dialog from '@radix-ui/react-alert-dialog'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -44,38 +47,76 @@ export function Action({
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const router = useRouter()
   async function run() {
-    if (confirmText && !confirm(confirmText)) return
+    if (busy) return
+    setError('')
     setBusy(true)
     try {
       const result = await request(path, data, method)
       if (onDone) onDone(result)
-      else if (go) location.assign(go)
-      else location.reload()
+      else {
+        toast.success(result?.message || (method === 'DELETE' ? 'Removed' : 'Changes saved'))
+        if (go) router.push(go)
+        else router.refresh()
+      }
     } catch (e) {
       setError(e.message)
+      toast.error(e.message)
     } finally {
       setBusy(false)
     }
   }
+  const trigger = (
+    <button
+      type="button"
+      className={className}
+      aria-label={label}
+      disabled={busy}
+      onClick={confirmText ? undefined : run}
+      aria-busy={busy}
+    >
+      {children}
+    </button>
+  )
   return (
     <>
-      <button type="button" className={className} aria-label={label} disabled={busy} onClick={run}>
-        {children}
-      </button>
+      {confirmText ? (
+        <Dialog.Root>
+          <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="dialog-backdrop" />
+            <Dialog.Content className="dialog-box">
+              <Dialog.Title>{confirmText}</Dialog.Title>
+              <Dialog.Description>
+                {method === 'DELETE'
+                  ? 'This will remove the selected item. Cancel to keep it.'
+                  : 'Choose Continue to apply this change or Cancel to leave things as they are.'}
+              </Dialog.Description>
+              <div className="flex gap-3 justify-end">
+                <Dialog.Cancel className="outlineBtn">Cancel</Dialog.Cancel>
+                <Dialog.Action className={method === 'DELETE' ? 'btn danger' : 'btn'} onClick={run}>
+                  {method === 'DELETE' ? 'Remove item' : 'Continue'}
+                </Dialog.Action>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ) : (
+        trigger
+      )}
       {error && <span role="alert">{error}</span>}
     </>
   )
 }
 
 export function Buy({ id, wished, available = true, wide = false }) {
-  const [saved, setSaved] = useState(wished),
-    [status, setStatus] = useState('')
+  const [saved, setSaved] = useState(wished)
   function update(name, value, message) {
     document.querySelectorAll('[data-count="' + name + '"]').forEach((el) => {
       el.textContent = value || ''
     })
-    setStatus(message)
+    toast.success(message)
   }
   return (
     <div className="purchase">
@@ -108,7 +149,6 @@ export function Buy({ id, wished, available = true, wide = false }) {
           <span>Out of stock</span>
         )}
       </div>
-      <small role="status">{status}</small>
     </div>
   )
 }

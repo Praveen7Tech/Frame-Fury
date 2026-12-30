@@ -1,4 +1,5 @@
 import './theme.css'
+import { Toaster } from 'sonner'
 import localFont from 'next/font/local'
 const archivo = localFont({
   src: '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2',
@@ -14,7 +15,10 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en" className={archivo.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster position="top-center" richColors closeButton theme="light" />
+      </body>
     </html>
   )
 }

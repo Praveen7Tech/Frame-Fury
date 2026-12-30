@@ -1,5 +1,7 @@
 'use client'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 import { request } from './actions'
 export default function EditForm({
   children,
@@ -11,16 +13,25 @@ export default function EditForm({
 }) {
   const [error, fail] = useState(''),
     [busy, set] = useState(false)
+  const router = useRouter()
   async function submit(e) {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const data = new FormData(form)
     set(true)
     fail('')
     try {
       const result = await request(path, upload ? data : Object.fromEntries(data), method)
       if (result?.view) throw Error(result.data?.message || 'Could not save')
-      location.assign(go || location.href)
+      toast.success(result?.message || 'Changes saved')
+      if (go && go !== location.pathname) router.push(go)
+      else {
+        form.reset()
+        router.refresh()
+      }
+      set(false)
     } catch (err) {
+      toast.error(err.message)
       fail(err.message)
       set(false)
     }

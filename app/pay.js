@@ -1,4 +1,6 @@
 'use client'
+import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { request } from './actions'
 let script
@@ -61,6 +63,7 @@ export function resultPage(result) {
   )
 }
 export function PayButton({ id }) {
+  const router = useRouter()
   const [busy, set] = useState(false),
     [error, fail] = useState('')
   async function submit(e) {
@@ -71,8 +74,13 @@ export function PayButton({ id }) {
     try {
       const result = await pay(id ? { id } : { amount }, !id)
       if (id) resultPage(result)
-      else location.reload()
+      else {
+        toast.success('Wallet credited')
+        router.refresh()
+        set(false)
+      }
     } catch (err) {
+      toast.error(err.message)
       fail(err.message)
       set(false)
     }
