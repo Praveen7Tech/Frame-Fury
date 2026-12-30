@@ -1,3 +1,4 @@
+const codes = require("../../helpers/otp")
 const User = require("../../models/userSchema");
 const Address = require("../../models/addressSchema");
 const Order = require("../../models/orderSchema")
@@ -24,10 +25,9 @@ const profile = async (req, res) => {
         const totalOrders = await Order.countDocuments({ userId: userId })
         const totaLPages = Math.ceil(totalOrders / limit)
 
-        console.log("orders : ", userId);
 
 
-        res.render("profile", {
+        res.page("profile", {
             user: userId,
             userData,
             userAddress: addressData,
@@ -36,14 +36,12 @@ const profile = async (req, res) => {
             currentPage: page
         })
     } catch (error) {
-        console.error("Error in fetching user profile", error);
+        console.error("Error in fetching user profile");
         res.redirect("/pageNotFound")
     }
 }
 
-function generateOtp() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
+
 
 async function sendVerificationEmail(email, otp) {
     try {
@@ -67,11 +65,10 @@ async function sendVerificationEmail(email, otp) {
         }
 
         const info = await transporter.sendMail(options);
-        console.log('Email sended :', info.messageId);
         return true;
 
     } catch (error) {
-        console.error("Error in sending Email", error);
+        console.error("Error in sending Email");
         return false;
     }
 }
@@ -79,9 +76,9 @@ async function sendVerificationEmail(email, otp) {
 // forget password page
 const forgetPassPage = async (req, res) => {
     try {
-        res.render("forget-pass-emailVerify")
+        res.page("forget-pass-emailVerify")
     } catch (error) {
-        res.render("/login")
+        res.redirect("/login")
     }
 }
 
@@ -91,21 +88,20 @@ const forgotPassEmailVerify = async (req, res) => {
         const findUser = await User.findOne({ email: email });
 
         if (findUser) {
-            const otp = generateOtp();
+            const otp = codes.issue(req.session, 'reset', email);
             const sendMail = await sendVerificationEmail(email, otp)
 
             if (sendMail) {
-                req.session.userOtp = otp;
+
                 req.session.email = email;
 
-                res.render("forgotPass-otpVerify");
-                console.log("Forget Pass OTP :", otp);
+                res.page("forgotPass-otpVerify");
 
             } else {
                 res.json({ success: false, message: "Failed to send OTP, Please try again!" })
             }
         } else {
-            res.render("forget-pass-emailVerify", { message: "Entered Email not exist" })
+            res.page("forget-pass-emailVerify", { message: "Entered Email not exist" })
         }
     } catch (error) {
         res.redirect("/login")
@@ -116,11 +112,9 @@ const forgotPassEmailVerify = async (req, res) => {
 const forgotPasswordOTPverify = async (req, res) => {
     try {
         const enteredOtp = req.body.otp;
-        console.log("entered otp ", enteredOtp);
-        console.log("sesiion otp ", req.session.userOtp);
 
 
-        if (enteredOtp === req.session.userOtp) {
+        if (codes.verify(req.session, 'reset', enteredOtp)) {
             res.json({ success: true, redirectUrl: "/reset-password" })
         } else {
             res.json({ success: false, message: MESSAGES.OTP_NOT_MATCHING })
@@ -133,7 +127,7 @@ const forgotPasswordOTPverify = async (req, res) => {
 
 const resetPasswordPage = async (req, res) => {
     try {
-        res.render("reset-password")
+        res.page("reset-password")
     } catch (error) {
         res.redirect("/pageNotFound")
     }
@@ -141,19 +135,18 @@ const resetPasswordPage = async (req, res) => {
 
 const forgotPassResendOtp = async (req, res) => {
     try {
-        const otp = generateOtp()
-        req.session.userOtp = otp;
-        const email = req.session.email
+        const { email, purpose } = req.session.challenge || {}
+        if (!email || purpose !== 'reset') return res.sendStatus(400)
+        const otp = codes.issue(req.session, purpose, email)
 
         const sendMail = await sendVerificationEmail(email, otp)
         if (sendMail) {
-            console.log("Resend OTP :", otp);
             res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.OTP_RESEND_SUCCESS })
         } else {
             res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.ERROR_RESENDING_OTP_ALT })
         }
     } catch (error) {
-        console.error("Error Re sending OTP", error);
+        console.error("Error Re sending OTP");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR })
     }
 }
@@ -170,9 +163,12 @@ const securePassword = async (newPass) => {
 const resetPassword = async (req, res) => {
     try {
         const { newPass, confirmPass } = req.body;
-        const email = req.session.email;
+        
 
+        if (!codes.validPassword(newPass)) return res.sendStatus(400)
         if (newPass === confirmPass) {
+            const email = codes.consume(req.session, 'reset')
+            if (!email) return res.sendStatus(403)
             const passwordHash = await securePassword(newPass);
 
             await User.updateOne(
@@ -181,7 +177,7 @@ const resetPassword = async (req, res) => {
             )
             res.redirect("/login")
         } else {
-            res.render("reset-password", { message: "Password do not match" })
+            res.page("reset-password", { message: "Password do not match" })
         }
     } catch (error) {
         res.redirect("/pageNotFound")
@@ -191,7 +187,7 @@ const resetPassword = async (req, res) => {
 
 const changePassword = async (req, res) => {
     try {
-        res.render("change-password")
+        res.page("change-password")
     } catch (error) {
         res.redirect("/pageNotFound")
     }
@@ -204,23 +200,21 @@ const changePasswordVerify = async (req, res) => {
         const curentUser = await User.findById(userId);
 
         if (email === curentUser.email) {
-            const otp = generateOtp()
+            const otp = codes.issue(req.session, 'change', email)
             const sendMail = await sendVerificationEmail(email, otp)
 
 
             if (sendMail) {
-                req.session.userOtp = otp;
+
                 req.session.userData = req.body;
                 req.session.email = email
 
-                res.render("verify-pass-otp")
-                console.log("Email send :", email);
-                console.log("OTP send : ", otp);
+                res.page("verify-pass-otp")
             } else {
                 res.json("Eroor in password change")
             }
         } else {
-            res.render("change-password", { message: "The entered email doesn't match your current email." })
+            res.page("change-password", { message: "The entered email doesn't match your current email." })
         }
 
     } catch (error) {
@@ -231,17 +225,15 @@ const changePasswordVerify = async (req, res) => {
 const verifyPassOtp = async (req, res) => {
     try {
         const enteredOtp = req.body.otp;
-        const userOtp = req.session.userOtp;
-        //console.log("body otp :",enteredOtp);
-        //console.log("session otp ",userOtp);
+        
 
-        if (enteredOtp == userOtp) {
+        if (codes.verify(req.session, 'change', enteredOtp)) {
             req.session.userData = req.body.userData;
 
-            res.render("new-password", { userData: req.session.userData })
+            res.page("new-password", { userData: req.session.userData })
         }
         else {
-            res.render("verify-pass-otp", { userData: req.session.userData, message: "Entered otp is not matching" })
+            res.page("verify-pass-otp", { userData: req.session.userData, message: "Entered otp is not matching" })
         }
     } catch (error) {
         res.redirect("/pageNotFound")
@@ -252,9 +244,12 @@ const verifyPassOtp = async (req, res) => {
 const updatePassword = async (req, res) => {
     try {
         const { newPass, confirmPass } = req.body;
-        const email = req.session.email;
+        
 
+        if (!codes.validPassword(newPass)) return res.sendStatus(400)
         if (newPass === confirmPass) {
+            const email = codes.consume(req.session, 'change')
+            if (!email || email !== req.user.email) return res.sendStatus(403)
             const passwordHash = await securePassword(newPass);
 
             await User.updateOne(
@@ -263,7 +258,7 @@ const updatePassword = async (req, res) => {
             )
             res.redirect("/userProfile")
         } else {
-            res.render("new-password", { message: "Password do not match" })
+            res.page("new-password", { message: "Password do not match" })
         }
     } catch (error) {
         res.redirect("/pageNotFound")
@@ -275,7 +270,7 @@ const addressPage = async (req, res) => {
     try {
         const user = req.session.user;
         const { redirectTo } = req.query || 'userProfile';
-        res.render("add-address", { user: user, redirectTo: redirectTo });
+        res.page("add-address", { user: user, redirectTo: redirectTo });
     } catch (error) {
         res.redirect("/pageNotFound");
     }
@@ -283,6 +278,7 @@ const addressPage = async (req, res) => {
 
 
 const addAddress = async (req, res) => {
+    if (!['Home','Office'].includes(req.body.addressType) || !/^\d{6}$/.test(req.body.pincode) || !['phone','altPhone'].every(k=>/^\d{10}$/.test(req.body[k])) || !['name','city','landMark','state'].every(k=>req.body[k]?.trim())) return res.sendStatus(400)
     try {
         const {
             addressType,
@@ -296,7 +292,6 @@ const addAddress = async (req, res) => {
             redirectTo
         } = req.body;
 
-        console.log("add data", req.body)
         const userId = req.session.user;
         const userData = await User.findOne({ _id: userId });
         const userAddress = await Address.findOne({ userId: userData._id });
@@ -312,7 +307,6 @@ const addAddress = async (req, res) => {
             userAddress.address.push({ addressType, name, city, landMark, state, pincode, phone, altPhone });
             await userAddress.save();
         }
-        console.log("Address added successfully");
 
         // Redirecting to checkout and user profile
         if (redirectTo === 'checkout') {
@@ -321,7 +315,7 @@ const addAddress = async (req, res) => {
             return res.redirect('/userProfile');
         }
     } catch (error) {
-        console.error("Error adding address:", error);
+        console.error("Error adding address:");
         res.redirect("/pageNotFound");
     }
 };
@@ -332,40 +326,39 @@ const editAddress = async (req, res) => {
     try {
         const addressId = req.query.id;
         const user = req.session.user;
-        const userAddress = await Address.findOne({ "address._id": addressId });
+        const userAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
-        const currentAddress = userAddress.address.find(address => address._id.toString() === addressId);
+        const currentAddress = userAddress?.address.find(address => address._id.toString() === addressId);
 
         if (!currentAddress) {
             return res.status(STATUS_CODE.NOT_FOUND).send(MESSAGES.ADDRESS_NOT_FOUND)
         }
 
-        res.render("edit-address", { address: currentAddress, user: user })
+        res.page("edit-address", { address: currentAddress, user: user })
 
 
 
     } catch (error) {
-        console.error("Error in editing address", error);
+        console.error("Error in editing address");
         res.redirect("/pageNotFound")
 
     }
 }
 
 const updateAddress = async (req, res) => {
+    if (!['Home','Office'].includes(req.body.addressType) || !/^\d{6}$/.test(req.body.pincode) || !['phone','altPhone'].every(k=>/^\d{10}$/.test(req.body[k])) || !['name','city','landMark','state'].every(k=>req.body[k]?.trim())) return res.sendStatus(400)
     try {
         const data = req.body;
         const addressId = req.query.id;
         const user = req.session.user;
-        console.log("address id -", addressId)
 
-        const findAddress = await Address.findOne({ "address._id": addressId });
-        console.log("address -", findAddress);
+        const findAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
         if (!findAddress) {
             return res.redirect("/pageNotFound")
         }
         await Address.updateOne(
-            { "address._id": addressId },
+            { userId: req.user._id, "address._id": addressId },
             {
                 $set: {
                     "address.$": {
@@ -393,7 +386,7 @@ const updateAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
     try {
         const addressId = req.query.id
-        const findAddress = await Address.findOne({ "address._id": addressId });
+        const findAddress = await Address.findOne({ userId: req.user._id, "address._id": addressId });
 
         if (!findAddress) {
             return res.status(STATUS_CODE.NOT_FOUND).json({
@@ -402,12 +395,12 @@ const deleteAddress = async (req, res) => {
             });
         }
 
-        await Address.updateOne({ "address._id": addressId },
+        await Address.updateOne({ userId: req.user._id, "address._id": addressId },
             { $pull: { address: { _id: addressId } } }
         )
         res.status(STATUS_CODE.OK).json({ success: true });
     } catch (error) {
-        console.error("Error in delete address", error);
+        console.error("Error in delete address");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: MESSAGES.SERVER_ERROR
@@ -419,11 +412,11 @@ const profileUpdate = async (req, res) => {
     try {
         const { name, phone } = req.body;
         const userId = req.session.user;
-        console.log("naame-", name);
-        console.log("phone-", phone);
 
 
+        if (!name?.trim() || !/^\d{10}$/.test(phone)) return res.sendStatus(400)
         await User.findByIdAndUpdate(userId, { name, phone });
+        req.session.user.name = name
         res.redirect("/userProfile")
     } catch (error) {
         console.error("Error in profile update");
@@ -435,9 +428,9 @@ const profileUpdate = async (req, res) => {
 const contactPage = async (req, res) => {
     try {
         const user = req.session.user
-        res.render("contact", { user })
+        res.page("contact", { user })
     } catch (error) {
-        console.error("Error in loading contact page", error)
+        console.error("Error in loading contact page")
         res.redirect("/pageNotFound")
     }
 }
@@ -446,9 +439,9 @@ const contactPage = async (req, res) => {
 const aboutUs = async (req, res) => {
     try {
         const user = req.session.user
-        res.render("about", { user })
+        res.page("about", { user })
     } catch (error) {
-        console.error("Error in showing about page", error);
+        console.error("Error in showing about page");
         res.redirect("/pageNotFound")
     }
 }

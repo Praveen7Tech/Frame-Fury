@@ -9,7 +9,7 @@ const bcrypt = require("bcrypt");
 
 const pageError = async (req, res) => {
     try {
-        res.render("admin-error")
+        res.page("admin-error")
     } catch (error) {
         console.error("Error in loading 404");
 
@@ -20,20 +20,21 @@ const loadLogin = async (req, res) => {
     if (req.session.admin) {
         return res.redirect("/admin")
     }
-    res.render("admin-login", { message: null })
+    res.page("admin-login", { message: null })
 }
 
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        const admin = await User.findOne({ email, isAdmin: true });
+        const admin = await User.findOne({ email, isAdmin: true, isBlocked:false });
 
         if (admin) {
             const passwordMatch = await bcrypt.compare(password, admin.password);
 
             if (passwordMatch) {
-                req.session.admin = true;
+                await new Promise((resolve,reject)=>req.session.regenerate(err=>err?reject(err):resolve()))
+                req.session.admin = admin.id;
                 return res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.LOGIN_SUCCESS });
             } else {
                 return res.status(STATUS_CODE.BAD_REQUEST).json({ success: false, message: MESSAGES.INCORRECT_PASSWORD });
@@ -42,7 +43,7 @@ const login = async (req, res) => {
             return res.status(STATUS_CODE.BAD_REQUEST).json({ success: false, message: MESSAGES.ADMIN_ACCOUNT_NOT_FOUND });
         }
     } catch (error) {
-        console.log("Login error", error);
+        console.error("Login error");
         return res.status(500).json({ success: false, message: "Server error, please try again later." });
     }
 };
@@ -134,46 +135,16 @@ const dashBoard = async (req, res) => {
         }));
 
 
-        //console.log("pr",categoryData)
-
-        res.render("adminDashboard", { product, category, productData, categoryData })
+        res.page("adminDashboard", { product, category, productData, categoryData })
     } catch (error) {
-        console.error("Error in Loading Admin Dashboard", error);
+        console.error("Error in Loading Admin Dashboard");
+        return res.redirect("/admin/pageError")
     }
 }
 
-const loadDashboard = async (req, res) => {
-    try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = 10;
-        const skip = (page - 1) * limit
-
-        const orders = await Order.find().sort({ createdAt: -1 })
-        const order = await Order.find().sort({ createdAt: -1 }).populate("userId", "name email").skip(skip).limit(limit).exec();
-
-        const totalSale = orders.reduce((sum, order) => sum + order.total, 0)
-        const saleCount = await Order.countDocuments()
-        const couponDiscount = orders.reduce((sum, order) => sum + order.couponDiscount, 0)
-        const overallDiscount = orders.reduce((sum, order) => sum + order.productOfferTotal, 0)
-
-        const totalOrder = await Order.countDocuments()
-        const totalPages = totalOrder / limit
-
-        console.log("sale", order);
-
-        res.render("dashboard", {
-            order,
-            totalSale,
-            saleCount,
-            couponDiscount,
-            overallDiscount,
-            totalPages: totalPages,
-            currentPage: page
-        })
-    } catch (error) {
-        console.error("Error in loading dashboard", error);
-        res.redirect("/admin/pageError")
-    }
+const loadDashboard = async (req,res)=>{
+    const data = await require('../../services/reports').sales(req.query)
+    res.page('dashboard',data)
 }
 
 const logout = async (req, res) => {
@@ -181,13 +152,13 @@ const logout = async (req, res) => {
         req.session.destroy(err => {
             if (err) {
                 console.log("Error destroying session");
-                return res.redirect("/pageerror")
+                return res.redirect("/admin/pageError")
             }
             res.redirect("/admin/login")
         })
     } catch (error) {
-        console.log("unexpected error during Admin logout", error);
-        res.redirect("/pageerror")
+        console.error("unexpected error during Admin logout");
+        res.redirect("/admin/pageError")
     }
 }
 
@@ -195,7 +166,6 @@ const logout = async (req, res) => {
 const filterData = async (req, res) => {
     try {
         const { filterValue } = req.query;
-        console.log("Query Filter Value:", filterValue);
 
         const today = new Date();
         let dayStart, dayEnd;
@@ -221,7 +191,6 @@ const filterData = async (req, res) => {
             dayEnd = new Date();
         }
 
-        console.log("Date Range:", { dayStart, dayEnd });
 
         // Aggregation for top products
         const products = await Order.aggregate([
@@ -310,7 +279,7 @@ const filterData = async (req, res) => {
 
         res.status(200).json({ products, categories, productData, categoryData });
     } catch (error) {
-        console.error("Error in filtering data:", error);
+        console.error("Error in filtering data:");
         res.status(500).json({ message: "Internal Server Error." });
     }
 };

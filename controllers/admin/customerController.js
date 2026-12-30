@@ -12,8 +12,8 @@ const customerInfo = async (req, res) => {
         const userData = await User.find({
             isAdmin: false,
             $or: [
-                { name: { $regex: ".*" + search + ".*", $options: "i" } },
-                { email: { $regex: ".*" + search + ".*", $options: "i" } }
+                { name: { $regex: RegExp.escape(search), $options: "i" } },
+                { email: { $regex: RegExp.escape(search), $options: "i" } }
             ]
         })
             .sort({createdon:-1})
@@ -24,20 +24,20 @@ const customerInfo = async (req, res) => {
         const count = await User.countDocuments({
             isAdmin: false,
             $or: [
-                { name: { $regex: ".*" + search + ".*", $options: "i" } },
-                { email: { $regex: ".*" + search + ".*", $options: "i" } }
+                { name: { $regex: RegExp.escape(search), $options: "i" } },
+                { email: { $regex: RegExp.escape(search), $options: "i" } }
             ]
         });
 
-        res.render("customers", {
+        res.page("customers", {
             data: userData,
             currentPage: page,
             totalPages: Math.ceil(count / limit),
             search: search
         });
     } catch (error) {
-        console.error(error);
-        res.redirect("/admin/pageerror");
+        console.error('Request failed');
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -45,10 +45,10 @@ const customerInfo = async (req, res) => {
 const customerBlocked = async (req, res) => {
     try {
         let id = req.body.id;
-        await User.updateOne({ _id: id }, { $set: { isBlocked: true } });
+        await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: true } });
         res.json({ success: true });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.json({ success: false, message: MESSAGES.ERROR_BLOCKING_USER });
     }
 };
@@ -56,10 +56,10 @@ const customerBlocked = async (req, res) => {
 const customerunBlocked = async (req, res) => {
     try {
         let id = req.body.id;
-        await User.updateOne({ _id: id }, { $set: { isBlocked: false } });
+        await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: false } });
         res.json({ success: true });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.json({ success: false, message: MESSAGES.ERROR_UNBLOCKING_USER });
     }
 };

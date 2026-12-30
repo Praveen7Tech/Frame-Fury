@@ -16,9 +16,9 @@ const CoupenPage = async (req, res) => {
             .skip((currentPage - 1) * limit)
             .limit(limit);
 
-        res.render("couponPage", { coupon, currentPage, totalPages })
+        res.page("couponPage", { coupon, currentPage, totalPages })
     } catch (error) {
-        console.error("Error in loading coupon page", error);
+        console.error("Error in loading coupon page");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.SERVER_ERROR);
     }
 }
@@ -44,7 +44,7 @@ const addCopen = async (req, res) => {
             return res.status(400).send("Discount amount must be greater than 0 and less than the minimum purchase amount");
         }
 
-        if (!Number.isFinite(usageLimit) || usageLimit <= 0 || usageLimit > 5) {
+        if (!Number.isInteger(usageLimit) || usageLimit <= 0 || usageLimit > 5) {
             return res.status(400).send("Usage limit must be between 1 and 5");
         }
 
@@ -57,11 +57,11 @@ const addCopen = async (req, res) => {
         today.setHours(0, 0, 0, 0);
         selectedDate.setHours(0, 0, 0, 0);
 
-        if (selectedDate < today) {
+        if (!Number.isFinite(+selectedDate) || selectedDate < today) {
             return res.status(400).send("The expiry date must be today or later");
         }
 
-        const existingCoupon = await Coupen.findOne({ name: { $regex: `^${couponCode}$`, $options: "i" } });
+        const existingCoupon = await Coupen.findOne({ name: { $regex: `^${RegExp.escape(couponCode)}$`, $options: "i" } });
         if (existingCoupon) {
             return res.status(400).send("Coupon code already exists");
         }
@@ -78,7 +78,7 @@ const addCopen = async (req, res) => {
         res.redirect("/admin/coupon");
         console.log("copen created successfully");
     } catch (error) {
-        console.error("Error in adding copon", error);
+        console.error("Error in adding copon");
         res.status(500).send("Error adding coupon");
     }
 }
@@ -93,7 +93,7 @@ const deleteCoupon = async (req, res) => {
         }
         res.sendStatus(STATUS_CODE.OK);
     } catch (error) {
-        console.error("Error in deleting coupon", error);
+        console.error("Error in deleting coupon");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_DELETING_COUPON)
     }
 }
@@ -103,6 +103,7 @@ const editCoupon = async (req, res) => {
     try {
         const { amount, expiryDate, minPurchase, UsageLimit } = req.body;
 
+        if (!(+amount>0 && +amount<+minPurchase && Number.isFinite(+minPurchase) && Number.isInteger(+UsageLimit) && +UsageLimit>=1 && +UsageLimit<=5)) return res.status(400).send('Check discount, minimum and usage limit')
         if (!expiryDate) {
             return res.status(400).send("Please select an expiry date");
         }
@@ -112,7 +113,7 @@ const editCoupon = async (req, res) => {
         today.setHours(0, 0, 0, 0);
         selectedDate.setHours(0, 0, 0, 0);
 
-        if (selectedDate < today) {
+        if (!Number.isFinite(+selectedDate) || selectedDate < today) {
             return res.status(400).send("The expiry date must be today or later");
         }
 
@@ -130,7 +131,7 @@ const editCoupon = async (req, res) => {
         res.status(STATUS_CODE.OK).send(MESSAGES.COUPON_UPDATED_SUCCESS)
         console.log("Coupon Updated Successfully")
     } catch (error) {
-        console.error("Error in Editing Coupon", error);
+        console.error("Error in Editing Coupon");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_UPDATING_COUPON)
     }
 }

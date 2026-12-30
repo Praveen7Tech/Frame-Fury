@@ -21,6 +21,7 @@ router.get("/", userController.loadHomepage)
 router.get("/shoppingPage", userAuth, userController.shoppingPage)
 router.get("/filter", userAuth, userController.filterProduct)
 router.get("/filterPrice", userAuth, userController.filterByPrice)
+router.get("/search", userAuth, userController.SearchProducts)
 router.post("/search", userAuth, userController.SearchProducts)
 
 //sort by alphabetic order
@@ -39,9 +40,9 @@ router.get(
   "/auth/google/callback",
   passport.authenticate("google", { failureRedirect: "/signup" }),
   (req, res) => {
-    console.log("Authenticated User:", req.user); // Debug user data
     if (req.user) {
-      req.session.user = req.user;
+      const {id,name,email}=req.user
+      req.session.user = {_id:id,name,email};
       res.redirect("/");
     } else {
       res.redirect("/signup");

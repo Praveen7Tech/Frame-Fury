@@ -11,7 +11,7 @@ const orderList = async (req, res) => {
         let query = {};
 
         if (search) {
-            query = { orderId: { $regex: search, $options: "i" } }; 
+            query = { orderId: { $regex: RegExp.escape(search), $options: "i" } }; 
         }
 
         const order = await Order.find(query)
@@ -28,15 +28,15 @@ const orderList = async (req, res) => {
 
         const totalPages = Math.ceil(totalOrder / limit);
 
-        res.render("orderList", { 
+        res.page("orderList", { 
             order, 
             totalPages, 
             currentPage: page,
             search 
         });
     } catch (error) {
-        console.error("Error in load order page", error);
-        res.redirect("/pageerror");
+        console.error("Error in load order page");
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -50,10 +50,10 @@ const orderView = async (req, res) => {
             .populate("items.productId", "productName productImage")
             .exec();
 
-        res.render("order-view", { order });
+        res.page("order-view", { order });
     } catch (error) {
-        console.error("Error fetching order details:", error);
-        res.redirect("/admin/pageerror");
+        console.error("Error fetching order details:");
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -65,60 +65,26 @@ const EditStatusPage = async (req, res) => {
             .populate("userId", "name email")
             .populate("items.productId", "productName productImage")
             .exec()
-        //console.log("id : ",orderId);
 
-        res.render("order-statusEdit", { order, orderStatuses })
+
+        res.page("order-statusEdit", { order, orderStatuses })
     } catch (error) {
-        console.error("Error in update order status", error);
-        res.redirect("/admin/pageerror")
+        console.error("Error in update order status");
+        res.redirect("/admin/pageError")
     }
 }
 
-const orderStatuses = {
-    Pending: ["Confirmed", "Cancelled"],
-    Confirmed: ["Shipped", "Cancelled"],
-    Shipped: ["Deliverd"],
-    Deliverd: [],
-    Cancelled: []
+const {transitions:orderStatuses,changeStatus} = require('../../services/transitions')
+async function EditStatus(req,res,next) {
+  try {
+    if (req.params.orderId!==req.body.orderId || req.body.status==='Returned') return res.sendStatus(400)
+    await changeStatus({_id:req.params.orderId},req.body.status)
+    res.redirect('/admin/orderList')
+  } catch (error) {
+    if(error.publicStatus) return res.status(error.publicStatus).send(error.message)
+    next(error)
+  }
 }
-
-const EditStatus = async (req, res) => {
-    try {
-        const { orderId, status } = req.body;
-        const order = await Order.findById(orderId);
-
-        console.log("order id : ", orderId);
-        console.log("status : ", status);
-
-        const currentStatus = order.orderStatus;
-        const newStatus = orderStatuses[currentStatus];
-
-        if (!newStatus) {
-            return res.status(400).send(`Not possible to change the status from ${currentStatus}, to ${status}`)
-        }
-
-
-        order.orderStatus = status;
-        await order.save();
-
-        if (order.orderStatus === "Shipped") {
-            order.deleiverdDate = Date.now()
-
-            await order.save()
-        }
-
-        res.redirect("/admin/orderList")
-    } catch (error) {
-        console.error("Error in updating order status.", error);
-        res.redirect("/admin/pageerror")
-    }
-}
-
-
-
-
-
-
 
 module.exports = {
     orderList,

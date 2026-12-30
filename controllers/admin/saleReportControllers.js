@@ -1,126 +1,36 @@
-const ExcelJs = require("exceljs")
+const writeExcelFile = require('write-excel-file/node').default
 const PDFdocucument = require("pdfkit")
 const Order = require("../../models/orderSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
 
-const saleFilter = async (req, res) => {
-    try {
-        const { filterType, page = 1, limit = 10 } = req.query; // Default to page 1, limit 10
-        console.log("fill query -", filterType);
-
-        const today = new Date();
-        let dayStart, dayEnd;
-
-        switch (filterType) {
-            case "daily":
-                dayStart = new Date(today.setHours(0, 0, 0, 0));
-                dayEnd = new Date(today.setHours(23, 59, 59, 999));
-                break;
-            case "weekly":
-                dayStart = new Date(today.setDate(today.getDate() - today.getDay()));
-                dayEnd = new Date(dayStart);
-                dayEnd.setDate(dayStart.getDate() + 6);
-                break;
-            case "monthly":
-                dayStart = new Date(today.getFullYear(), today.getMonth(), 1);
-                dayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-                break;
-            case "yearly":
-                dayStart = new Date(today.getFullYear(), 0, 1);
-                dayEnd = new Date(today.getFullYear(), 11, 31);
-                break;
-            default:
-                dayStart = new Date(0);
-                dayEnd = new Date();
-                break;
-        }
-
-        // Fetch filtered orders with pagination
-        const skip = (page - 1) * limit;
-
-        const orders = await Order.find({ createdAt: { $gte: dayStart, $lte: dayEnd } })
-            .populate("userId", "name email")
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(parseInt(limit));
-
-        const totalOrders = await Order.countDocuments({ createdAt: { $gte: dayStart, $lte: dayEnd } });
-        const totalPages = Math.ceil(totalOrders / limit);
-
-        const order = await Order.find({ createdAt: { $gte: dayStart, $lte: dayEnd } })
-            .sort({ createdAt: -1 })
-        const orderCount = order.length;
-        const orderTotal = order.reduce((sum, order) => sum + order.total, 0);
-        const overallDiscount = order.reduce((sum, order) => sum + (order.productOfferTotal || 0),0);
-        const couponDiscountTotal = order.reduce((sum, order) => sum + order.couponDiscount, 0);
-
-        res.status(STATUS_CODE.OK).json({
-            orders,
-            orderCount,
-            orderTotal,
-            overallDiscount,
-            couponDiscountTotal,
-            currentPage: parseInt(page),
-            totalPages,
-        });
-        //console.log("ord :",orders)
-    } catch (error) {
-        console.error("Error in Sale order filtering", error);
-        res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ message: MESSAGES.INTERNAL_SERVER_ERROR_ALT });
-    }
-};
-
-
-
-const saleFilterByDate = async (req, res) => {
-    try {
-        const { startDate, endDate } = req.query;
-        console.log(" g g", startDate, endDate)
-
-        if (!startDate || !endDate) {
-            return res.status(STATUS_CODE.BAD_REQUEST).json({ message: MESSAGES.BOTH_DATES_REQUIRED })
-        }
-
-        const start = new Date(startDate)
-        const end = new Date(endDate)
-
-        end.setUTCHours(23, 59, 59, 999)
-
-        const orders = await Order.find({ createdAt: { $gte: start, $lte: end } }).populate("userId", "name email").sort({ createdAt: -1 })
-
-        const saleCount = orders.length
-        const saleTotal = orders.reduce((sum, order) => sum + order.total, 0)
-        const productDiscount = orders.reduce((sum, order) => sum + order.productOfferTotal, 0);
-        const couponDiscount = orders.reduce((sum, order) => sum + order.couponDiscount, 0)
-
-        res.status(STATUS_CODE.OK).json({ orders, saleCount, productDiscount, saleTotal, couponDiscount })
-    } catch (error) {
-        console.error("Error in sale filtering by price..", error);
-        res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ message: MESSAGES.SERVER_ERROR_ALT })
-    }
+const {sales,exportRows}=require('../../services/reports')
+async function saleFilter(req,res){
+    const r=await sales(req.query)
+    res.json({orders:r.order,orderCount:r.saleCount,orderTotal:r.totalSale,overallDiscount:r.overallDiscount,
+        couponDiscountTotal:r.couponDiscount,currentPage:r.currentPage,totalPages:r.totalPages})
 }
-
+async function saleFilterByDate(req,res){
+    if(!req.query.startDate || !req.query.endDate) return res.status(400).json({message:MESSAGES.BOTH_DATES_REQUIRED})
+    const r=await sales(req.query,true)
+    res.json({orders:r.order,saleCount:r.saleCount,saleTotal:r.totalSale,productDiscount:r.overallDiscount,couponDiscount:r.couponDiscount})
+}
 
 const downloadReport = async (req, res) => {
     try {
-        const { saleCount, totalSale, overallDiscount, couponDiscount, orders } = req.body;
+        const { saleCount, totalSale, overallDiscount, couponDiscount, orders } = await exportRows(req.body);
 
-        // craete excel workbook and worksheet
-        const workBook = new ExcelJs.Workbook();
-        const workSheet = workBook.addWorksheet("Sales Report");
-
-        // create header row
-        workSheet.addRow(["Date", "Name", "Email", "Address", "Product Details", "Payment Method", "Coupon Discount", "Product Discount", "Sub Total", "Net total"]);
+        const rows = []
+        rows.push(["Date", "Name", "Email", "Address", "Product Details", "Payment Method", "Coupon Discount", "Product Discount", "Sub Total", "Net total"]);
 
         // overall data report
         orders.forEach((order) => {
-            workSheet.addRow([
+            rows.push([
                 order.date,
-                order.name,
-                order.email,
-                order.address,
-                order.productDetails,
+                order.userName,
+                order.userEmail,
+                [order.landMark,order.city,order.state,order.pincode].join(', '),
+                order.items.map(i=>i.productName+' x '+i.quantity).join(', '),
                 order.paymentMethod,
                 order.couponDiscount,
                 order.productDiscount,
@@ -130,21 +40,20 @@ const downloadReport = async (req, res) => {
         })
 
         // table datas
-        workSheet.addRow([])
-        workSheet.addRow(["Overal Sale Count", saleCount])
-        workSheet.addRow(["Overall Order Amount", totalSale])
-        workSheet.addRow(["Product Discount", overallDiscount])
-        workSheet.addRow(["Coupon Discount", couponDiscount])
+        rows.push([])
+        rows.push(["Overal Sale Count", saleCount])
+        rows.push(["Overall Order Amount", totalSale])
+        rows.push(["Product Discount", overallDiscount])
+        rows.push(["Coupon Discount", couponDiscount])
 
         // set a header response to trigger a file to download
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         res.setHeader("Content-Disposition", "attachment; filename=Sales_Report.xlsx")
 
         //sent the work book to download
-        await workBook.xlsx.write(res);
-        res.end;
+        res.end(await writeExcelFile(rows,{sheet:'Sales Report'}).toBuffer())
     } catch (error) {
-        console.error("Error in Generating the Sale Report..", error);
+        console.error("Error in Generating the Sale Report..");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_GENERATING_REPORT)
     }
 }
@@ -152,7 +61,7 @@ const downloadReport = async (req, res) => {
 
 const downloadPdfFormat = async (req, res) => {
     try {
-        const { saleCount, totalSale, productDiscount, couponDiscount, orders } = req.body;
+        const { saleCount, totalSale, productDiscount, couponDiscount, orders } = await exportRows(req.body);
 
         const doc = new PDFdocucument({ size: 'A4', layout: 'landscape', margin: 50 }); // Portrait layout for better readability
 
@@ -226,6 +135,7 @@ const downloadPdfFormat = async (req, res) => {
                 doc.heightOfString(cell, { width: columnWidths[cellIndex] - cellPadding * 2 })
             );
             const maxRowHeight = Math.max(cellHeight, ...cellHeights) + cellPadding * 2;
+            if(yPosition+maxRowHeight>doc.page.height-50){doc.addPage(); yPosition=50}
         
             // Render the row cells
             row.forEach((cell, cellIndex) => {
@@ -247,16 +157,12 @@ const downloadPdfFormat = async (req, res) => {
             // Update yPosition for the next row
             yPosition += maxRowHeight;
         
-            // Check if page break is needed
-            if (yPosition + cellHeight > doc.page.height - 50) {
-                doc.addPage();
-                yPosition = 50; // Reset for new page
-            }
+
         });  
 
         doc.end();
     } catch (error) {
-        console.error("Error in Creating PDF format sale report", error);
+        console.error("Error in Creating PDF format sale report");
         res.status(500).json({ error: "Internal Server Error" });
     }
 };

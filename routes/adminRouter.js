@@ -9,9 +9,7 @@ const coupenController = require("../controllers/admin/coupenController")
 const saleReportController = require("../controllers/admin/saleReportControllers")
 const referralController = require("../controllers/admin/referralController")
 const { adminAuth } = require("../middlewares/auth")
-const multer = require("multer")
-const storage = require("../helpers/multer")
-const uploads = multer({ storage: storage })
+const upload = require('../helpers/multer')
 
 router.get("/pageError", adminController.pageError)
 
@@ -45,7 +43,7 @@ router.post("/editCategory/:id", adminAuth, categoryController.updateCategory)
 
 //product management
 router.get("/addProducts", adminAuth, productController.productAddpage)
-router.post("/addProducts", adminAuth, uploads.array("images", 4), productController.addProducts)
+router.post("/addProducts", adminAuth, upload, productController.addProducts)
 router.get("/products", adminAuth, productController.getAllProducts)
 router.post("/addProOffer", adminAuth, productController.addOffer)
 router.put("/editProOffer", adminAuth, productController.editOffer)
@@ -56,7 +54,7 @@ router.patch("/blockProduct", adminAuth, productController.blockProduct)
 router.patch("/unblockProduct", adminAuth, productController.unblockProduct)
 
 router.get("/editProduct", adminAuth, productController.editProduct)
-router.post("/editProduct/:id", adminAuth, uploads.array("images", 4), productController.updateProduct)
+router.post("/editProduct/:id", adminAuth, upload, productController.updateProduct)
 router.delete("/deleteImage", adminAuth, productController.deleteImage)
 
 //order management

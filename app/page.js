@@ -1,0 +1,12 @@
+import { Home } from './gallery'
+import { current, Screen, generateMetadata } from './route-data'
+export { generateMetadata }
+export const dynamic = 'force-dynamic'
+export default function Page() {
+  const page = current()
+  return (
+    <Screen>
+      <Home data={page.data} />
+    </Screen>
+  )
+}

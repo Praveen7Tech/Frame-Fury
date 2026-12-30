@@ -1,0 +1,153 @@
+2026-12-30T17:32:36.787Z
+Node v26.15.1 win32 x64
+
+$ npm --version
+12.2.3
+
+Exit 0
+
+$ npm ci --no-audit --no-fund
+
+added 306 packages in 2m
+
+npm warn install-scripts 2 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   bcrypt@6.0.0 (install: node-gyp-build)
+npm warn install-scripts   core-js@3.52.0 (postinstall: node -e "try{require('./postinstall')}catch(e){}")
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+Exit 0
+
+$ npm run build
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config.js took 36ms
+- Experiments (use with caution):
+  · cpus: 2
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 14.5s
+  Running TypeScript ...
+  Finished TypeScript in 12ms ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/2) ...
+✓ Generating static pages using 2 workers (2/2) in 701ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /about
+├ ƒ /addAddress
+├ ƒ /admin
+├ ƒ /admin/addProducts
+├ ƒ /admin/category
+├ ƒ /admin/coupon
+├ ƒ /admin/editCategory
+├ ƒ /admin/editProduct
+├ ƒ /admin/login
+├ ƒ /admin/orderEdit/[orderId]
+├ ƒ /admin/orderList
+├ ƒ /admin/orderView/[orderId]
+├ ƒ /admin/pageError
+├ ƒ /admin/products
+├ ƒ /admin/Referals
+├ ƒ /admin/saleReport
+├ ƒ /admin/users
+├ ƒ /cart
+├ ƒ /changePassword
+├ ƒ /checkOut
+├ ƒ /contactPage
+├ ƒ /editAddress
+├ ƒ /filter
+├ ƒ /filterByName
+├ ƒ /filterPrice
+├ ƒ /forgot-password
+├ ƒ /forgotPassword
+├ ƒ /login
+├ ƒ /oderFailure
+├ ƒ /orderDetails/[orderId]
+├ ƒ /orderSuccess
+├ ƒ /pageNotFound
+├ ƒ /productDetails
+├ ƒ /reset-password
+├ ƒ /search
+├ ƒ /shoppingPage
+├ ƒ /signup
+├ ƒ /updatePassword
+├ ƒ /userProfile
+├ ƒ /verify-pass-otp
+├ ƒ /wallet
+└ ƒ /Wishlist
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+npm notice run final@1.0.0 build
+npm notice run next build --webpack
+Exit 0
+
+$ npm test
+▶ FrameFury Express baseline
+  ✔ S2 isolate orders, address book, cart and payment retries by buyer (1253.2706ms)
+  ✔ U01 U12 A01 • guest guards, returnTo, blocked sessions and logout (2038.5145ms)
+  ✔ U10 U11 • registration, referral, OTP resend, hash and wallet creation (1011.6235ms)
+  ✔ U13 • Google callback, returning user and local conflict (stubbed provider) (693.4455ms)
+  ✔ U14 • recovery and authenticated password change with captured email (1002.7822ms)
+  ✔ U01 U02 U03 U08 • public rendering, visibility, related items and errors (724.1602ms)
+  ✔ U04–07 U09 • listing pages, effective price, collation and scoped search (841.7413ms)
+  ✔ U15 U16 • profile and embedded address mutations (588.2769ms)
+  ✔ U17 C01–02 • wishlist, badges, cart reservation, limits and restoration (1007.0298ms)
+  ✔ C03–05 C10–11 • COD, coupon, delivery, order history and cancellation (1017.4447ms)
+  ✔ C04–05 • COD rejects 15000 without consuming coupon, accepts 14999 (697.9936ms)
+  ✔ C08–09 C11 • wallet credit, insufficient funds, debit and refund (796.7591ms)
+  ✔ C06 • Razorpay SDK request, signed capture and cart clear (stubbed network) (558.5117ms)
+  ✔ C06–07 • dismissed checkout and retry update one order (stubbed network) (685.3165ms)
+  ✔ C06 • uncaptured gateway status persists Failed (stubbed network) (493.6049ms)
+  ✔ A03–05 A10 • customer search, referrals, category listing and offers (1014.0691ms)
+  ✔ A05–07 • multipart product create, resize, edit, visibility and image removal (947.177ms)
+  ✔ A09 C04 • coupon admin validation, edit, expiry, consumption and deletion (835.2465ms)
+  ✔ A08 C11–12 • shipping, cancellation rejection, delivery and return window (930.2776ms)
+  ✔ A02 A11 • dashboard quantities, sales totals and date filters (602.3891ms)
+  ✔ A12 • parse workbook and check PDF stream framing (574.1034ms)
+✔ FrameFury Express baseline (38829.4245ms)
+✔ S1 OTP expiry, purpose, attempts and one-time consumption (4.9046ms)
+✔ The best offer applies once, whether on the print or its category (0.5953ms)
+✔ The unit price rounds down before multiplication and accepts missing offers (0.1039ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42996.5516
+
+npm notice run final@1.0.0 test
+npm notice run node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js
+Exit 0
+
+$ npm run test:e2e
+▶ Production App Router browser journeys
+  ✔ Signup to confirmation and administration at 1440 (20843.1706ms)
+  ✔ Signup to confirmation and administration at 820 (11840.3544ms)
+  ✔ Signup to confirmation and administration at 390 (9553.2107ms)
+✔ Production App Router browser journeys (48491.7831ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50564.719
+
+npm notice run final@1.0.0 test:e2e
+npm notice run node --test --test-reporter=spec tests/browser.test.js
+Exit 0
+
+$ npm audit
+found 0 vulnerabilities
+
+Exit 0

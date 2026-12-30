@@ -17,7 +17,7 @@ const wishListPage = async (req, res) => {
       const listedCategory = categories.map((category) => category._id.toString());
   
       if (!wishlist) {
-        return res.render("wishList", { user, wishlist: [] });
+        return res.page("wishList", { user, wishlist: [] });
       }
   
       // Filter and map products with stock status
@@ -49,9 +49,9 @@ const wishListPage = async (req, res) => {
       // Filter out any null entries
       const updatedWishlist = filteredProducts.filter((item) => item !== null);
   
-      res.render("wishList", { user, wishlist: { products: updatedWishlist } });
+      res.page("wishList", { user, wishlist: { products: updatedWishlist } });
     } catch (error) {
-      console.error("Error in loading wishlist:", error);
+      console.error("Error in loading wishlist:");
       res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.INTERNAL_SERVER_ERROR);
     }
   };
@@ -68,7 +68,7 @@ const wishListPage = async (req, res) => {
 //       const listedCategory = categories.map((category) => category._id.toString());
        
 //       if (!wishlist) {
-//         return res.render("wishList", { user, wishlist: [] });
+//         return res.page("wishList", { user, wishlist: [] });
 //       }
   
 //       // Filter out blocked products and category
@@ -79,12 +79,11 @@ const wishListPage = async (req, res) => {
   
 //       // Update the wishlist object to reflect only non-blocked products
 //       wishlist.products = filteredProducts;
-//       console.log("wish-",wishlist);
       
   
-//       res.render("wishList", { user, wishlist });
+//       res.page("wishList", { user, wishlist });
 //     } catch (error) {
-//       console.error("Error in loading wishlist:", error);
+//       console.error("Error in loading wishlist:");
 //       res.status(500).send("Internal Server Error");
 //     }
 //   };
@@ -94,26 +93,20 @@ const addToWishList = async (req, res) => {
     try {
         const { productId } = req.body;
         const userId = req.session.user._id;
-        //console.log("Product ID:", productId);
-        //console.log("User ID:", userId);
 
         const wishlist = await Wishlist.findOne({ userId });
-        console.log("Wishlist:", wishlist);
 
         const product = await Product.findById(productId).populate("category", "categoryOffer")
-        if (!product) {
+        if (!product || product.isBlocked || !await Category.exists({_id:product.category._id,isListed:true})) {
             return res.status(STATUS_CODE.NOT_FOUND).json({ success: false, message: MESSAGES.PRODUCT_NOT_FOUND_MSG });
         }
-        console.log("sale prod",product)
         const productOffer = product.offer || 0;
         const categoryOffer = product.category.categoryOffer || 0;
         const bestOffer = Math.max(productOffer,categoryOffer)
         const price = product.salePrice
 
-        console.log("debug",productOffer,categoryOffer,bestOffer,price)
 
         const offerPrice = bestOffer > 0 ? Math.floor(price -(price * bestOffer / 100)) : price
-        console.log("Product:", product);
 
         if (wishlist) {
             const existProduct = wishlist.products.find(
@@ -162,7 +155,7 @@ const addToWishList = async (req, res) => {
             wishListCount: newwishListCount
         });
     } catch (error) {
-        console.error("Error in adding product to wishlist:", error);
+        console.error("Error in adding product to wishlist:");
         return res
             .status(STATUS_CODE.INTERNAL_SERVER_ERROR)
             .json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR });
@@ -173,12 +166,10 @@ const addToWishList = async (req, res) => {
 const removeFromWishList = async (req, res) => {
     try {
         const productId = req.query.productId
-        console.log("id-", productId);
 
         const userId = req.session.user._id;
 
         const wishList = await Wishlist.findOne({ userId });
-        console.log("wishlist -", wishList);
 
         wishList.products = wishList.products.filter((item) => item.productId.toString() !== productId);
         await wishList.save();
@@ -189,7 +180,7 @@ const removeFromWishList = async (req, res) => {
         res.status(STATUS_CODE.OK).json({ success: true, wishListCount: wishListCount })
 
     } catch (error) {
-        console.error("Error in remove product from wishList", error);
+        console.error("Error in remove product from wishList");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.SERVER_ERROR_ALT })
     }
 }

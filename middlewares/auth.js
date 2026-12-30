@@ -23,7 +23,7 @@ const userAuth = (req, res, next) => {
             });
         }
 
-        if (req.originalUrl && req.originalUrl !== "/login") {
+        if (req.method === 'GET' && /^\/(?![\/\\])/.test(req.originalUrl) && !req.originalUrl.includes('\\')) {
             req.session.returnTo = req.originalUrl;
         }
 
@@ -52,8 +52,8 @@ const userAuth = (req, res, next) => {
 };
 
 const adminAuth = (req, res, next) => {
-    if (req.session.admin) {
-        User.findOne({ isAdmin: true })
+    if (typeof req.session.admin === 'string') {
+        User.findOne({ _id:req.session.admin, isAdmin: true, isBlocked:false })
             .then(data => {
                 if (data) {
                     next()
