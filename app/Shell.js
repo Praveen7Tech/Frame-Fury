@@ -1,5 +1,6 @@
+import { ShopProvider, ShopBadges } from './ShopState'
 import Link from 'next/link'
-import { Heart, ShoppingBag, Wallet, UserRound, Menu, ArrowUpRight } from 'lucide-react'
+import { Wallet, UserRound, Menu, ArrowUpRight } from 'lucide-react'
 export function Heading({ label, children }) {
   return (
     <div className="heading">
@@ -56,7 +57,7 @@ function Exit({ page }) {
 export default function Shell({ page, children }) {
   const { customer, cartCount, wishListCount, admin } = page
   return (
-    <>
+    <ShopProvider cart={cartCount} wish={wishListCount}>
       <a href="#content" className="sr-only focus:not-sr-only">
         Skip to content
       </a>
@@ -81,19 +82,7 @@ export default function Shell({ page, children }) {
                     <Wallet />
                   </Link>
                 )}
-                <Link
-                  prefetch={false}
-                  className="badge"
-                  href="/Wishlist"
-                  aria-label={'Wishlist ' + wishListCount}
-                >
-                  <Heart />
-                  <b data-count="wish">{wishListCount || ''}</b>
-                </Link>
-                <Link prefetch={false} className="badge" href="/cart" aria-label={'Cart ' + cartCount}>
-                  <ShoppingBag />
-                  <b data-count="cart">{cartCount || ''}</b>
-                </Link>
+                <ShopBadges />
                 {customer ? (
                   <details className="relative">
                     <summary aria-label="Account">
@@ -150,6 +139,6 @@ export default function Shell({ page, children }) {
           )}
         </div>
       </footer>
-    </>
+    </ShopProvider>
   )
 }

@@ -2,6 +2,7 @@
 import { toast } from 'sonner'
 import * as Dialog from '@radix-ui/react-alert-dialog'
 import { useRouter } from 'next/navigation'
+import { useShop } from './ShopState'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
@@ -111,11 +112,10 @@ export function Action({
 }
 
 export function Buy({ id, wished, available = true, wide = false }) {
-  const [saved, setSaved] = useState(wished)
+  const saved = useShop((state) => state.saved[id] ?? wished)
+  const updateCount = useShop((state) => state.update)
   function update(name, value, message) {
-    document.querySelectorAll('[data-count="' + name + '"]').forEach((el) => {
-      el.textContent = value || ''
-    })
+    updateCount(name, value, id, !saved)
     toast.success(message)
   }
   return (
@@ -128,7 +128,6 @@ export function Buy({ id, wished, available = true, wide = false }) {
           method={saved ? 'DELETE' : 'POST'}
           className={'round ' + (saved ? 'text-race' : '')}
           onDone={(r) => {
-            setSaved(!saved)
             update('wish', r.wishListCount, saved ? 'Removed' : 'Saved')
           }}
         >

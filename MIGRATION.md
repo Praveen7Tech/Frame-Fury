@@ -422,3 +422,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] P03 Navigate with Next Link and searchable URL forms | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P04 Introduce white gallery and cobalt theme admin workspace and loading skeletons | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P05 Replace browser confirmations with Radix dialogs and Sonner notifications | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
+- [x] P06 Synchronize cart and wishlist controls with scoped Zustand state | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
