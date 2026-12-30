@@ -45,7 +45,7 @@ const customerInfo = async (req, res) => {
 const customerBlocked = async (req, res) => {
     try {
         let id = req.body.id;
-        await User.updateOne({ _id: id }, { $set: { isBlocked: true } });
+        await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: true } });
         res.json({ success: true });
     } catch (error) {
         console.error(error);
@@ -56,7 +56,7 @@ const customerBlocked = async (req, res) => {
 const customerunBlocked = async (req, res) => {
     try {
         let id = req.body.id;
-        await User.updateOne({ _id: id }, { $set: { isBlocked: false } });
+        await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: false } });
         res.json({ success: true });
     } catch (error) {
         console.error(error);
