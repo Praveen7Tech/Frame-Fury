@@ -21,7 +21,7 @@ const walletPage = async (req, res) => {
 
         res.page("wallet", { user, wallet, userData })
     } catch (error) {
-        console.error("Error in loading wallet", error);
+        console.error("Error in loading wallet");
         res.redirect("/pageNotFound")
     }
 }

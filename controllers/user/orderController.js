@@ -16,7 +16,7 @@ const orderDetails = async (req, res) => {
         if (!order) return res.sendStatus(404)
         res.page("order-details", { user, order })
     } catch (error) {
-        console.error("Error in showing order details", error);
+        console.error("Error in showing order details");
         res.redirect("/pageNotFound")
     }
 }
@@ -33,7 +33,7 @@ const orderSuccess = async (req, res) => {
         const user = req.session.user
         res.page("order-success", { user, orderId })
     } catch (error) {
-        console.log("Error in showing order success page", error)
+        console.error("Error in showing order success page")
     }
 }
 
@@ -44,7 +44,7 @@ const orderFailure = async (req, res) => {
         const orderId = req.query.orderId
         res.page("order-failure", { user, orderId })
     } catch (error) {
-        console.error("Error in showing order failure page", error)
+        console.error("Error in showing order failure page")
     }
 }
 

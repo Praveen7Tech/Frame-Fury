@@ -53,7 +53,7 @@ const downloadReport = async (req, res) => {
         //sent the work book to download
         res.end(await writeExcelFile(rows,{sheet:'Sales Report'}).toBuffer())
     } catch (error) {
-        console.error("Error in Generating the Sale Report..", error);
+        console.error("Error in Generating the Sale Report..");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_GENERATING_REPORT)
     }
 }
@@ -162,7 +162,7 @@ const downloadPdfFormat = async (req, res) => {
 
         doc.end();
     } catch (error) {
-        console.error("Error in Creating PDF format sale report", error);
+        console.error("Error in Creating PDF format sale report");
         res.status(500).json({ error: "Internal Server Error" });
     }
 };

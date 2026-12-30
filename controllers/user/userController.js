@@ -47,7 +47,7 @@ const loadHomepage = async (req, res) => {
 
         res.page("home", { user, products: productData, category: categories, wishList: wishList });
     } catch (error) {
-        console.error("Home page not found", error);
+        console.error("Home page not found");
         res.status(500).send("Server error");
     }
 };
@@ -86,7 +86,7 @@ async function sendVerificationEmail(email, otp) {
         })
         return info.accepted.length > 0
     } catch (error) {
-        console.error("Error Sending Email",error);
+        console.error("Error Sending Email");
         return false
     }
 }
@@ -128,7 +128,7 @@ const signup = async (req, res) => {
         res.page("verify-otp");
 
     } catch (error) {
-        console.error("Signup error", error);
+        console.error("Signup error");
         res.redirect("/pageNotFound")
     }
 }
@@ -189,7 +189,7 @@ const verifyOtp = async (req, res) => {
 
     } catch (error) {
 
-        console.error("Error Verifying Otp", error);
+        console.error("Error Verifying Otp");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.SERVER_ERROR })
 
     }
@@ -211,7 +211,7 @@ const resendOtp = async (req, res) => {
             res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.ERROR_SENDING_OTP })
         }
     } catch (error) {
-        console.error("Error resending OTP", error);
+        console.error("Error resending OTP");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send({ success: false, message: MESSAGES.SERVER_ERROR })
     }
 }
@@ -290,7 +290,7 @@ const login = async (req, res) => {
         delete req.session.returnTo;
         return res.redirect(returnTo)
     } catch (error) {
-        console.error("Login error", error);
+        console.error("Login error");
         res.page("login", { message: "Login failed, please try again later" })
     }
 }
@@ -355,7 +355,7 @@ const shoppingPage = async (req, res) => {
             LEavailability:limitedEditionAvailable
         })
     } catch (error) {
-        console.error("Error in shopping page", error);
+        console.error("Error in shopping page");
         res.redirect("/pageNotFound")
     }
 }
@@ -438,7 +438,7 @@ const filterProduct = async (req, res) => {
         });
     } catch (error) {
         res.redirect("/pageNotFound");
-        console.error("Error in category functioning", error);
+        console.error("Error in category functioning");
     }
 };
 
@@ -527,7 +527,7 @@ const filterByPrice = async (req, res) => {
             LEavailability:null
         });
     } catch (error) {
-        console.error("Error in filterByPrice:", error);
+        console.error("Error in filterByPrice:");
         res.redirect("/pageNotFound");
     }
 };
@@ -604,7 +604,7 @@ const SearchProducts = async (req, res) => {
             LEavailability:null
         });
     } catch (error) {
-        console.error("Error in search product", error);
+        console.error("Error in search product");
         res.redirect("/pageNotFound");
     }
 };
@@ -686,7 +686,7 @@ const filterByName = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error in product filtering by alphabetic order", error);
+        console.error("Error in product filtering by alphabetic order");
         res.redirect("/pageNotFound");
     }
 };

@@ -43,7 +43,7 @@ const login = async (req, res) => {
             return res.status(STATUS_CODE.BAD_REQUEST).json({ success: false, message: MESSAGES.ADMIN_ACCOUNT_NOT_FOUND });
         }
     } catch (error) {
-        console.log("Login error", error);
+        console.error("Login error");
         return res.status(500).json({ success: false, message: "Server error, please try again later." });
     }
 };
@@ -135,11 +135,10 @@ const dashBoard = async (req, res) => {
         }));
 
 
-        //console.log("pr",categoryData)
-
         res.page("adminDashboard", { product, category, productData, categoryData })
     } catch (error) {
-        console.error("Error in Loading Admin Dashboard", error);
+        console.error("Error in Loading Admin Dashboard");
+        return res.redirect("/admin/pageError")
     }
 }
 
@@ -158,7 +157,7 @@ const logout = async (req, res) => {
             res.redirect("/admin/login")
         })
     } catch (error) {
-        console.log("unexpected error during Admin logout", error);
+        console.error("unexpected error during Admin logout");
         res.redirect("/admin/pageError")
     }
 }
@@ -280,7 +279,7 @@ const filterData = async (req, res) => {
 
         res.status(200).json({ products, categories, productData, categoryData });
     } catch (error) {
-        console.error("Error in filtering data:", error);
+        console.error("Error in filtering data:");
         res.status(500).json({ message: "Internal Server Error." });
     }
 };

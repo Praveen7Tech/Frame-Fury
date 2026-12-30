@@ -36,7 +36,7 @@ const customerInfo = async (req, res) => {
             search: search
         });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.redirect("/admin/pageError");
     }
 };
@@ -48,7 +48,7 @@ const customerBlocked = async (req, res) => {
         await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: true } });
         res.json({ success: true });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.json({ success: false, message: MESSAGES.ERROR_BLOCKING_USER });
     }
 };
@@ -59,7 +59,7 @@ const customerunBlocked = async (req, res) => {
         await User.updateOne({ _id: id, isAdmin:false }, { $set: { isBlocked: false } });
         res.json({ success: true });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.json({ success: false, message: MESSAGES.ERROR_UNBLOCKING_USER });
     }
 };

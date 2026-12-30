@@ -24,7 +24,7 @@ const categoryInfo = async (req, res) => {
             totalCategories: totalCategories
         });
     } catch (error) {
-        console.error(error);
+        console.error('Request failed');
         res.redirect("/admin/pageError");
     }
 }
@@ -47,7 +47,7 @@ const addCategory = async (req, res) => {
 
         return res.json({ message: MESSAGES.CATEGORY_ADDED_SUCCESS });
     } catch (error) {
-        console.error("Error adding category:", error);
+        console.error("Error adding category:");
         return res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ error: MESSAGES.INTERNAL_SERVER_ERROR });
     }
 };
@@ -115,7 +115,7 @@ const updateCategory = async (req, res) => {
         }
 
     } catch (error) {
-        console.error("Error updating category:", error);
+        console.error("Error updating category:");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ error: MESSAGES.INTERNAL_SERVER_ERROR })
 
     }
@@ -137,7 +137,7 @@ const addOffer = async (req, res) => {
         res.status(STATUS_CODE.OK).send(MESSAGES.CATEGORY_OFFER_ADDED_SUCCESS)
 
     } catch (error) {
-        console.error("Error in adding cat offer", error);
+        console.error("Error in adding cat offer");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_ADDING_CATEGORY_OFFER)
     }
 }
@@ -177,7 +177,7 @@ const removeOffer = async (req, res) => {
         }
         res.json({ success: true });
     } catch (error) {
-        console.error("Error in removing category offer", error);
+        console.error("Error in removing category offer");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.SERVER_ERROR_ALT })
     }
 }

@@ -21,7 +21,7 @@ const GenerateReferral = async (req, res) => {
 
         console.log("Referral Code created successfully..");
     } catch (error) {
-        console.error("Error in Creating Referral code", error);
+        console.error("Error in Creating Referral code");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ message: MESSAGES.INTERNAL_SERVER_ERROR });
     }
 }

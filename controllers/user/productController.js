@@ -58,7 +58,7 @@ const productDetails = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error fetching product details", error);
+        console.error("Error fetching product details");
         res.redirect("/pageNotFound");
     }
 };

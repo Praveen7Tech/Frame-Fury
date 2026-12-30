@@ -74,7 +74,7 @@ const addProducts = async (req, res) => {
             return res.status(STATUS_CODE.BAD_REQUEST).json(MESSAGES.PRODUCT_ALREADY_EXISTS);
         }
     } catch (error) {
-        console.error("Error saving new product", error);
+        console.error("Error saving new product");
         return res.redirect("/admin/pageError");
     }
 };
@@ -118,7 +118,7 @@ const getAllProducts = async (req, res) => {
             res.page("page-404");
         }
     } catch (error) {
-        console.error("Error in getAllProducts:", error);
+        console.error("Error in getAllProducts:");
         res.redirect("/admin/pageError");
     }
 };
@@ -157,7 +157,7 @@ const editProduct = async (req, res) => {
             cat: category
         })
     } catch (error) {
-        console.error("Error in editProduct:", error);
+        console.error("Error in editProduct:");
         return res.redirect("/admin/pageError")
     }
 }
@@ -204,7 +204,7 @@ const updateProduct = async (req, res) => {
         res.redirect("/admin/products");
 
     } catch (error) {
-        console.error("Error updating product", error);
+        console.error("Error updating product");
         res.redirect("/admin/pageError")
 
     }
@@ -219,7 +219,7 @@ const deleteImage = async (req, res) => {
         for(const folder of ['', 'resized']) await fs.promises.rm(path.join('public/uploads/re-image',folder,imageNameToServer),{force:true})
         res.send({status:true})
     } catch (error) {
-        console.error("Error in deleteImage:", error);
+        console.error("Error in deleteImage:");
         res.redirect("/admin/pageError");
     }
 };
@@ -241,7 +241,7 @@ const addOffer = async (req, res) => {
         res.status(STATUS_CODE.OK).send(MESSAGES.OFFER_ADDED_SUCCESS)
 
     } catch (error) {
-        console.error("error in adding offer", error);
+        console.error("error in adding offer");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_ADDING_OFFER)
     }
 }
@@ -260,7 +260,7 @@ const editOffer = async (req, res) => {
         res.status(STATUS_CODE.OK).send(MESSAGES.OFFER_UPDATED_SUCCESS)
 
     } catch (error) {
-        console.error("RError in updating product offer", error);
+        console.error("RError in updating product offer");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_UPDATING_OFFER);
     }
 }
@@ -281,7 +281,7 @@ const removeOffer = async (req, res) => {
         res.status(STATUS_CODE.OK).json({ success: true, message: MESSAGES.PRODUCT_OFFER_REMOVED_SUCCESSFULLY })
 
     } catch (error) {
-        console.error("Error in remove product offer", error);
+        console.error("Error in remove product offer");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR })
     }
 }

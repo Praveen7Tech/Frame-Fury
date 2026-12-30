@@ -6,7 +6,7 @@ const ReferralPage = async (req, res) => {
 
         res.page("referal-page", { users })
     } catch (error) {
-        console.error("Error in Loading referal page", error)
+        console.error("Error in Loading referal page")
         res.redirect("/admin/pageError")
     }
 }

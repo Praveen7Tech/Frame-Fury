@@ -381,3 +381,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] Self-host Archivo with Next font and tune hero spacing with stable Lucide · production build passed, 23 Node tests passed including parent. Playwright passed at 390 and 1440 px.
 - [x] Publish canonical product metadata and a visibility-filtered sitemap · production build passed, 23 Node tests passed including parent.
 - [x] Share gallery and checkout pricing with unit tests for offer precedence and rounding · production build passed, 25 Node tests passed including parent.
+- [x] S13 Limit error logging and verify keyboard navigation reduced motion and tablet checkout · production build passed, 25 Node tests passed including parent. Playwright passed at 390, 820 and 1440 px.

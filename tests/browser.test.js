@@ -23,7 +23,7 @@ test('Production App Router browser journeys', {timeout:200000}, async t=>{
  }
  const browser=await chromium.launch({channel:process.env.PW_CHANNEL||'chrome',headless:true})
  try{
- for(const width of [1440,390])await t.test('Signup to confirmation and administration at '+width,async()=>{
+ for(const width of [1440,820,390])await t.test('Signup to confirmation and administration at '+width,async()=>{
    const email='driver'+width+'@example.invalid'
    const ctx=await browser.newContext({baseURL:origin,viewport:{width,height:900},isMobile:width<500,hasTouch:width<500,reducedMotion:'reduce'})
    const page=await ctx.newPage()
@@ -35,7 +35,7 @@ test('Production App Router browser journeys', {timeout:200000}, async t=>{
    page.on('dialog',dialog=>dialog.accept())
    const button=name=>page.getByRole('button',{name,exact:true})
    const link=name=>page.getByRole('link',{name,exact:true})
-   const fill=async fields=>{for(const [name,value] of Object.entries(fields))await page.locator('[name="'+name+'"]').fill(value)}
+   const fill=async fields=>{for(const [name,value] of Object.entries(fields))await page.locator('form [name="'+name+'"]').fill(value)}
    async function proof(name){
     await page.waitForLoadState('load')
     await expect(page.locator('main')).toBeVisible()
@@ -48,6 +48,11 @@ test('Production App Router browser journeys', {timeout:200000}, async t=>{
     await page.goto('/')
     await expect(page.locator('.print')).toHaveCount(4)
     await proof('home')
+    await page.keyboard.press('Tab')
+    await expect(link('Skip to content')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/#content')
+    assert.equal(await page.locator('.car').evaluate(el=>getComputedStyle(el).animationName),'none')
     await page.goto('/signup')
     await fill({name:'Test Driver',email,phone:'9000000001',password,cPassword:password})
     await button('Create account').click()
@@ -111,6 +116,8 @@ test('Production App Router browser journeys', {timeout:200000}, async t=>{
         await proof(route.split('?')[0].split('/').pop())
       }
     }
+    await button('Sign out').click()
+    await page.waitForURL('**/admin/login')
     assert.deepEqual(faults,[])
    }catch(error){
     await page.screenshot({path:path.join(evidence,width+'-failure.png')}).catch(()=>{})

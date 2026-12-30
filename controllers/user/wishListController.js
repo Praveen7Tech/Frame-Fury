@@ -51,7 +51,7 @@ const wishListPage = async (req, res) => {
   
       res.page("wishList", { user, wishlist: { products: updatedWishlist } });
     } catch (error) {
-      console.error("Error in loading wishlist:", error);
+      console.error("Error in loading wishlist:");
       res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.INTERNAL_SERVER_ERROR);
     }
   };
@@ -83,7 +83,7 @@ const wishListPage = async (req, res) => {
   
 //       res.page("wishList", { user, wishlist });
 //     } catch (error) {
-//       console.error("Error in loading wishlist:", error);
+//       console.error("Error in loading wishlist:");
 //       res.status(500).send("Internal Server Error");
 //     }
 //   };
@@ -155,7 +155,7 @@ const addToWishList = async (req, res) => {
             wishListCount: newwishListCount
         });
     } catch (error) {
-        console.error("Error in adding product to wishlist:", error);
+        console.error("Error in adding product to wishlist:");
         return res
             .status(STATUS_CODE.INTERNAL_SERVER_ERROR)
             .json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR });
@@ -180,7 +180,7 @@ const removeFromWishList = async (req, res) => {
         res.status(STATUS_CODE.OK).json({ success: true, wishListCount: wishListCount })
 
     } catch (error) {
-        console.error("Error in remove product from wishList", error);
+        console.error("Error in remove product from wishList");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.SERVER_ERROR_ALT })
     }
 }

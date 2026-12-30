@@ -36,7 +36,7 @@ const profile = async (req, res) => {
             currentPage: page
         })
     } catch (error) {
-        console.error("Error in fetching user profile", error);
+        console.error("Error in fetching user profile");
         res.redirect("/pageNotFound")
     }
 }
@@ -68,7 +68,7 @@ async function sendVerificationEmail(email, otp) {
         return true;
 
     } catch (error) {
-        console.error("Error in sending Email", error);
+        console.error("Error in sending Email");
         return false;
     }
 }
@@ -146,7 +146,7 @@ const forgotPassResendOtp = async (req, res) => {
             res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.ERROR_RESENDING_OTP_ALT })
         }
     } catch (error) {
-        console.error("Error Re sending OTP", error);
+        console.error("Error Re sending OTP");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({ success: false, message: MESSAGES.INTERNAL_SERVER_ERROR })
     }
 }
@@ -315,7 +315,7 @@ const addAddress = async (req, res) => {
             return res.redirect('/userProfile');
         }
     } catch (error) {
-        console.error("Error adding address:", error);
+        console.error("Error adding address:");
         res.redirect("/pageNotFound");
     }
 };
@@ -339,7 +339,7 @@ const editAddress = async (req, res) => {
 
 
     } catch (error) {
-        console.error("Error in editing address", error);
+        console.error("Error in editing address");
         res.redirect("/pageNotFound")
 
     }
@@ -400,7 +400,7 @@ const deleteAddress = async (req, res) => {
         )
         res.status(STATUS_CODE.OK).json({ success: true });
     } catch (error) {
-        console.error("Error in delete address", error);
+        console.error("Error in delete address");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).json({
             success: false,
             message: MESSAGES.SERVER_ERROR
@@ -430,7 +430,7 @@ const contactPage = async (req, res) => {
         const user = req.session.user
         res.page("contact", { user })
     } catch (error) {
-        console.error("Error in loading contact page", error)
+        console.error("Error in loading contact page")
         res.redirect("/pageNotFound")
     }
 }
@@ -441,7 +441,7 @@ const aboutUs = async (req, res) => {
         const user = req.session.user
         res.page("about", { user })
     } catch (error) {
-        console.error("Error in showing about page", error);
+        console.error("Error in showing about page");
         res.redirect("/pageNotFound")
     }
 }

@@ -18,7 +18,7 @@ const CoupenPage = async (req, res) => {
 
         res.page("couponPage", { coupon, currentPage, totalPages })
     } catch (error) {
-        console.error("Error in loading coupon page", error);
+        console.error("Error in loading coupon page");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.SERVER_ERROR);
     }
 }
@@ -78,7 +78,7 @@ const addCopen = async (req, res) => {
         res.redirect("/admin/coupon");
         console.log("copen created successfully");
     } catch (error) {
-        console.error("Error in adding copon", error);
+        console.error("Error in adding copon");
         res.status(500).send("Error adding coupon");
     }
 }
@@ -93,7 +93,7 @@ const deleteCoupon = async (req, res) => {
         }
         res.sendStatus(STATUS_CODE.OK);
     } catch (error) {
-        console.error("Error in deleting coupon", error);
+        console.error("Error in deleting coupon");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_DELETING_COUPON)
     }
 }
@@ -131,7 +131,7 @@ const editCoupon = async (req, res) => {
         res.status(STATUS_CODE.OK).send(MESSAGES.COUPON_UPDATED_SUCCESS)
         console.log("Coupon Updated Successfully")
     } catch (error) {
-        console.error("Error in Editing Coupon", error);
+        console.error("Error in Editing Coupon");
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_UPDATING_COUPON)
     }
 }
