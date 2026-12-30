@@ -1,6 +1,40 @@
-# FrameFury UI migration · Phase 1
+# FrameFury migration report
 
-**Awaiting approval.** Static inventory of main at `ddc3448`. No branch, code edits, installs, database queries, service calls, app tests or builds in this phase. The VS Code process was left alone. Two pre-existing untracked copies of `1791182026384-batman.jpg` under the upload directories are outside this change.
+Branch `migration/next-ui` carries the Express and Next integration, the Midnight Garage Gallery redesign and security updates. All 44 EJS files are retired. The baseline below describes the original source, including unsafe behavior deliberately superseded with approval. Use [README](README.md) for current configuration, [original test results](tests/BASELINE.md) for historical behavior, and [the registry comparison](DEPENDENCIES.md) for all direct and indirect packages.
+
+## Phase 3 verification and remaining work
+
+- [x] G04 Clean Windows checkout of application revision 470e4ab. npm ci, production build, 25 Node checks, three Chrome journeys plus their parent and npm audit all exited successfully. Audit found zero known vulnerabilities. Fifteen screenshots are included. npm 12 blocked bcrypt and core-js install scripts by default. The prebuilt bcrypt binary worked on Windows x64, including password hash and login checks. Verify native support before deploying on another platform.
+
+The [clean verification transcript](docs/verification.txt) records the install, webpack production build, tests and npm audit. [Browser screenshots](docs/proof) show synthetic accounts and records on a disposable replica set. Node counts include parent tests. Reference IDs in the output point to the original test design. The checked implementation entries at the end of this file record the gates actually run. The original unchecked items are the broader manual test plan. Coverage of one scenario does not establish all permutations in its row.
+
+| IDs | Evidence and boundaries |
+|---|---|
+| U01–U09 | Server HTML, public JSON, canonical metadata, sitemap visibility, guest guards, search, sort, filter and pricing tests. Browser screenshots show the hero and detail page. Zoom, every carousel frame, page boundary and filter combination lack exhaustive visual checks. |
+| U10–U17 | Registration, referral, hashed login, purpose-bound OTP, reset, Google callback fixtures, profile, address and wishlist operations. Google consent, real SMTP delivery and all resend timing boundaries remain unverified externally. |
+| C01–C05 | API coverage of reservations, restoration, coupons, delivery and COD limit. Chrome adds an address and submits COD. No concurrent load test. |
+| C06–C09 | Separate sandbox run at 470e4ab passed 26 checks including remote ₹1 order creation without capture. Test keys, signed capture fixtures, invalid signatures, dismissal, retry, wallet debit, verified credit and refunds. No actual capture, refund through Razorpay or browser payment modal tested. |
+| C10–C12 | History, invoice download, order ownership, cancellation, shipping and return eligibility. No exhaustive timezone matrix or pixel comparison of PDFs. |
+| A01–A07, A10 | Admin sessions, ranking, customer search, referrals, categories, offers, products and image processing. Chrome creates a category. Interactive drag/crop and all upload limit boundaries need manual validation. |
+| A08–A12 | Browser order confirmation, API transitions, coupons, date filters, workbook contents and PDF framing. Multi-page print layout and every report range remain unchecked. |
+| G01–G04 | Built production bundle served by the actual Express entry point on a loopback port with test configuration. Chrome checks signup through admin at 390, 820 and 1440 px, the skip link, reduced motion and overflow on captured pages. No Safari, Firefox, physical device, screen reader, full contrast audit, production HTTPS proxy or exhaustive network-failure testing. |
+
+### Approved differences and operational limits
+
+- The configured MongoDB version-only check reported 8.0.40-patch-1d3ae863dea before the driver upgrade. Test mongod was 8.0.1. No database upgrade, production data migration or legacy record cleanup was performed. New payment attempts and sessions are created on use. Transactions need a replica set.
+- CSRF-protected mutations, login rotation, OTP expiry, buyer and admin checks, bounded re-encoded files, server totals, conditional stock updates, payment verification and transaction-backed retries replace the corresponding unsafe baseline behavior. The old top-up form no longer collects card details. Review historical wallet data and legacy logs under restricted access. Invalidate any previously logged OTPs and rotate any credentials found exposed.
+- The same-origin app has no webhook route. Capture after a missing browser callback, simultaneous distinct payment attempts and a changed cart at settlement require operator reconciliation. Replaying a completed attempt returns its saved result. There is no automatic recovery worker. Helmet CSP remains disabled. Rate limits are per process. A deployment with multiple instances needs shared rate limiting and shared upload storage.
+- Express calls a shared App Router renderer. Page JSON is available by content negotiation. Legacy form redirects remain. Shared loading, error and missing-page components cover the React tree. Some Express errors still return JSON or redirect before rendering. Browser tests ran at integration checkpoints and final verification. The per-feature gates were builds and Node tests.
+
+### Package decisions
+
+Next, React and React DOM provide server rendering and hydration. Tailwind, PostCSS and @tailwindcss/postcss compile the theme. Lucide React supplies interface icons. @fontsource-variable/archivo supplies local variable font files for next/font. Helmet, express-rate-limit and connect-mongo provide security headers, throttling and persistent sessions. @playwright/test drives Chrome. write-excel-file replaces ExcelJS for workbook export and fflate reads the resulting archive in tests. React and CSS replaced Chart.js usage. Node crypto, development tooling and inline status messages replace the direct uuid, nodemon and connect-flash dependencies. EJS and the direct html2canvas dependency are gone. Some removed direct dependencies may still be required transitively.
+
+---
+
+# Historical Phase 1 inventory
+
+Static inventory of main at `ddc3448`. No branch, code edits, installs, database queries, service calls, app tests or builds in this phase. The VS Code process was left alone. Two pre-existing untracked copies of `1791182026384-batman.jpg` under the upload directories are outside this change.
 
 | Scope | Found |
 |---|---|
