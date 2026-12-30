@@ -372,3 +372,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] A05 A06 A07 Migrate product inventory crop preview and image controls · production build passed, 23 Node tests passed including parent.
 - [x] A09 Migrate coupon creation validation editing and deletion · production build passed, 23 Node tests passed including parent.
 - [x] S11 Replace ExcelJS with write-excel-file and verify cell values with fflate · production build passed, 23 Node tests passed including parent.
+- [x] A02 Migrate quantity rankings and time filters to accessible charts · production build passed, 23 Node tests passed including parent.
