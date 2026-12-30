@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { request } from './actions'
 const forms = {
@@ -57,7 +58,7 @@ export default function Auth({ view, csrf, message }) {
     wait(true)
     try {
       const result = await request(path, data)
-      location.assign(result.redirectUrl || '/admin/')
+      location.assign(result.redirectUrl || '/admin')
     } catch (error) {
       notify(error.message)
       wait(false)
@@ -131,18 +132,18 @@ export default function Auth({ view, csrf, message }) {
           </button>
         )}
         {login && (
-          <a className="block mt-4" href="/forgot-password">
+          <Link prefetch={false} className="block mt-4" href="/forgot-password">
             Forgot password?
-          </a>
+          </Link>
         )}
         {(login || signup) && (
           <div className="stack mt-5">
             <a className="outlineBtn" href="/auth/google">
               Continue with Google
             </a>
-            <a className="underline" href={login ? '/signup' : '/login'}>
+            <Link prefetch={false} className="underline" href={login ? '/signup' : '/login'}>
               {login ? 'Create account' : 'Sign in'}
-            </a>
+            </Link>
           </div>
         )}
       </div>

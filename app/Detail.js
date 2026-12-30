@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Zoom from './Zoom'
 import { Buy } from './actions'
 import { Grid, Price, file } from './gallery'
@@ -5,9 +6,9 @@ import { Heading } from './Shell'
 export default function Detail({ data: { product: p, wishList, relatedProducts } }) {
   return (
     <>
-      <a className="text-metal" href="/shoppingPage">
+      <Link prefetch={false} className="text-metal" href="/shoppingPage">
         ← Gallery
-      </a>
+      </Link>
       <div className="split my-8">
         <Zoom images={p.productImage.map(file)} title={p.productName} />
         <section>
@@ -19,7 +20,9 @@ export default function Detail({ data: { product: p, wishList, relatedProducts }
           <p>{p.quantity} in stock</p>
           <Buy id={p._id} wide wished={wishList.includes(p._id)} available={p.quantity > 0} />
           <hr />
-          <a href="/cart">View cart →</a>
+          <Link prefetch={false} href="/cart">
+            View cart →
+          </Link>
         </section>
       </div>
       {relatedProducts.length > 0 && (

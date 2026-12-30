@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heading } from './Shell'
 import Missing from './not-found'
 export default function Info({ view }) {
@@ -7,9 +8,9 @@ export default function Info({ view }) {
         <div>
           <Heading label="Contact">Connect with Us</Heading>
           <p>Explore the collection and meet the people behind FrameFury.</p>
-          <a href="/about" className="btn">
+          <Link prefetch={false} href="/about" className="btn">
             About us
-          </a>
+          </Link>
         </div>
         <img src="/assets/imgs/banner/login.webp" alt="Framed supercar print" />
       </section>
@@ -24,9 +25,9 @@ export default function Info({ view }) {
               We bring supercar and hypercar photography to your walls. Our team pairs the lines of each
               car with a frame that fits your space.
             </p>
-            <a className="btn" href="/contactPage">
+            <Link prefetch={false} className="btn" href="/contactPage">
               Contact us
-            </a>
+            </Link>
           </div>
           <img src="/assets/imgs/banner/banner-1.webp" alt="FrameFury collection" />
         </section>

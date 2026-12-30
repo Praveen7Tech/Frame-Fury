@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Action } from './actions'
 import { file, money } from './gallery'
 import { Heading } from './Shell'
@@ -15,12 +16,14 @@ export default function Cart({ page }) {
           return (
             <article key={id} className="row panel">
               <div className="flex gap-4 items-center">
-                <a href={url}>
+                <Link prefetch={false} href={url}>
                   <img src={file(p.productImage[0])} className="w-24" alt={p.productName} />
-                </a>
+                </Link>
                 <div>
                   <h3>
-                    <a href={url}>{p.productName}</a>
+                    <Link prefetch={false} href={url}>
+                      {p.productName}
+                    </Link>
                   </h3>
                   <span>
                     {money(price)} {wish && p.stockStatus}
@@ -68,15 +71,15 @@ export default function Cart({ page }) {
         })}
         {!items.length && <p>{wish ? 'Save a print to see it here.' : 'Your cart is empty.'}</p>}
         <div className="row">
-          <a className="underline" href="/shoppingPage">
+          <Link prefetch={false} className="underline" href="/shoppingPage">
             Continue shopping
-          </a>
+          </Link>
           {!wish && items.length > 0 && (
             <div className="flex gap-5 items-center">
               <strong>Total {money(total)}</strong>
-              <a className="btn" href="/checkOut">
+              <Link prefetch={false} className="btn" href="/checkOut">
                 Checkout
-              </a>
+              </Link>
             </div>
           )}
         </div>

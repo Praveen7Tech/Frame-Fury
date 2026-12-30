@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import unitPrice from '../services/price'
 import Image from 'next/image'
 import { Hero, Buy } from './actions'
@@ -25,16 +26,16 @@ export function Grid({ products, wishList = [] }) {
     return (
       <p>
         No prints found.{' '}
-        <a className="underline" href="/shoppingPage">
+        <Link prefetch={false} className="underline" href="/shoppingPage">
           Browse all prints
-        </a>
+        </Link>
       </p>
     )
   return (
     <div className="tiles">
       {products.map((p) => (
         <article className="print" key={p._id}>
-          <a href={'/productDetails?id=' + p._id}>
+          <Link prefetch={false} href={'/productDetails?id=' + p._id}>
             <div className="frame">
               {p.productImage.slice(0, 2).map((name, i) => (
                 <Image
@@ -48,7 +49,7 @@ export function Grid({ products, wishList = [] }) {
               ))}
             </div>
             <h3>{p.productName}</h3>
-          </a>
+          </Link>
           <div className="row gap-3">
             <Price product={p} />
             <Buy id={p._id} wished={wishList.includes(p._id)} available={p.quantity > 0} />
@@ -61,18 +62,24 @@ export function Grid({ products, wishList = [] }) {
 export function Categories({ items, selected }) {
   return (
     <nav className="flex gap-2 overflow-x-auto py-4 mb-5" aria-label="Categories">
-      <a href="/shoppingPage" className="chip" aria-current={!selected ? 'page' : undefined}>
+      <Link
+        prefetch={false}
+        href="/shoppingPage"
+        className="chip"
+        aria-current={!selected ? 'page' : undefined}
+      >
         All prints
-      </a>
+      </Link>
       {items.map((c) => (
-        <a
+        <Link
+          prefetch={false}
           className="chip"
           href={'/filter?category=' + c._id}
           key={c._id}
           aria-current={selected === c._id ? 'page' : undefined}
         >
           {c.name}
-        </a>
+        </Link>
       ))}
     </nav>
   )
@@ -84,9 +91,9 @@ export function Home({ data }) {
       <section className="wrap pt-4">
         <div className="row">
           <h2>Featured prints</h2>
-          <a className="flex gap-2" href="/shoppingPage">
+          <Link prefetch={false} className="flex gap-2" href="/shoppingPage">
             View all <ArrowUpRight />
-          </a>
+          </Link>
         </div>
         <Categories items={data.category} />
         <Grid {...data} />

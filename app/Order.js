@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { money, file } from './gallery'
 import { Heading } from './Shell'
 import { Action } from './actions'
@@ -9,22 +10,22 @@ export function OrderCard({ order: o, admin = false }) {
   return (
     <article className="panel row">
       <div>
-        <a className="underline break-all" href={url}>
+        <Link prefetch={false} className="underline break-all" href={url}>
           {o.orderId}
-        </a>
+        </Link>
         <p>
           {new Date(o.createdAt).toLocaleDateString('en-IN')} · {o.orderStatus} · {o.paymentStatus} ·{' '}
           {money(o.total)}
         </p>
         {admin && o.userId?.name}
       </div>
-      <a className="outlineBtn" href={url}>
+      <Link prefetch={false} className="outlineBtn" href={url}>
         View order
-      </a>
+      </Link>
       {admin ? (
-        <a className="btn" href={'/admin/orderEdit/' + o._id}>
+        <Link prefetch={false} className="btn" href={'/admin/orderEdit/' + o._id}>
           Edit status
-        </a>
+        </Link>
       ) : (
         o.paymentStatus === 'Failed' && o.orderStatus === 'Pending' && <PayButton id={o._id} />
       )}
@@ -39,7 +40,9 @@ export default function Order({ page }) {
     options = orderStatuses?.[o.orderStatus] || []
   return (
     <>
-      <a href={page.admin ? '/admin/orderList' : '/userProfile#orders'}>← Orders</a>
+      <Link prefetch={false} href={page.admin ? '/admin/orderList' : '/userProfile#orders'}>
+        ← Orders
+      </Link>
       <article id="invoice" className="panel my-6">
         <Heading label={o.orderId}>Order details</Heading>
         <div className="row">
@@ -102,9 +105,9 @@ export default function Order({ page }) {
               <p>No further changes available.</p>
             )
           ) : (
-            <a className="btn" href={'/admin/orderEdit/' + o._id}>
+            <Link prefetch={false} className="btn" href={'/admin/orderEdit/' + o._id}>
               Edit status
-            </a>
+            </Link>
           )
         ) : (
           <>

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heading } from './Shell'
 import { Pagination } from './Management'
 import { Action } from './actions'
@@ -66,7 +67,9 @@ export default function Categories({ page }) {
                 <p>{item.description}</p>
               </div>
               <Offer item={item} />
-              <a href={'/admin/editCategory?id=' + item._id}>Edit category</a>
+              <Link prefetch={false} href={'/admin/editCategory?id=' + item._id}>
+                Edit category
+              </Link>
               <Action
                 path={item.isListed ? '/admin/unlistCategory' : '/admin/listCategory'}
                 method="PATCH"

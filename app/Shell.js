@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heart, ShoppingBag, Wallet, UserRound, Menu, ArrowUpRight } from 'lucide-react'
 export function Heading({ label, children }) {
   return (
@@ -9,10 +10,10 @@ export function Heading({ label, children }) {
 }
 export function Logo() {
   return (
-    <a className="wordmark" href="/" aria-label="FrameFury home">
+    <Link prefetch={false} className="wordmark" href="/" aria-label="FrameFury home">
       <i />
       FRAME<span>FURY</span>
-    </a>
+    </Link>
   )
 }
 const nav = [
@@ -22,7 +23,7 @@ const nav = [
   ['/contactPage', 'Contact'],
 ]
 const management = [
-  ['/admin/', 'Overview'],
+  ['/admin', 'Overview'],
   ['/admin/saleReport', 'Sales'],
   ['/admin/users', 'Customers'],
   ['/admin/category', 'Categories'],
@@ -34,9 +35,9 @@ const management = [
 ]
 function Links({ page }) {
   return (page.admin ? management : nav).map(([href, title]) => (
-    <a key={href} href={href} aria-current={page.path === href ? 'page' : undefined}>
+    <Link prefetch={false} key={href} href={href} aria-current={page.path === href ? 'page' : undefined}>
       {title}
-    </a>
+    </Link>
   ))
 }
 function Exit({ page }) {
@@ -71,35 +72,44 @@ export default function Shell({ page, children }) {
             ) : (
               <>
                 {customer && (
-                  <a aria-label="Wallet" href="/wallet">
+                  <Link prefetch={false} aria-label="Wallet" href="/wallet">
                     <Wallet />
-                  </a>
+                  </Link>
                 )}
-                <a className="badge" href="/Wishlist" aria-label={'Wishlist ' + wishListCount}>
+                <Link
+                  prefetch={false}
+                  className="badge"
+                  href="/Wishlist"
+                  aria-label={'Wishlist ' + wishListCount}
+                >
                   <Heart />
                   <b data-count="wish">{wishListCount || ''}</b>
-                </a>
-                <a className="badge" href="/cart" aria-label={'Cart ' + cartCount}>
+                </Link>
+                <Link prefetch={false} className="badge" href="/cart" aria-label={'Cart ' + cartCount}>
                   <ShoppingBag />
                   <b data-count="cart">{cartCount || ''}</b>
-                </a>
+                </Link>
                 {customer ? (
                   <details className="relative">
                     <summary aria-label="Account">
                       <UserRound />
                     </summary>
                     <div className="popup">
-                      <a href="/userProfile">{customer}</a>
-                      <a href="/userProfile#orders">Orders</a>
+                      <Link prefetch={false} href="/userProfile">
+                        {customer}
+                      </Link>
+                      <Link prefetch={false} href="/userProfile#orders">
+                        Orders
+                      </Link>
                       <Exit page={page} />
                     </div>
                   </details>
                 ) : (
-                  <a className="signin" href="/login">
+                  <Link prefetch={false} className="signin" href="/login">
                     <UserRound />
                     <span className="hidden sm:inline">Sign in</span>
                     <span className="sr-only sm:hidden">Sign in</span>
-                  </a>
+                  </Link>
                 )}
                 <details className="lg:hidden relative">
                   <summary aria-label="Menu">
@@ -129,9 +139,9 @@ export default function Shell({ page, children }) {
             <Links page={page} />
           </nav>
           {!admin && (
-            <a className="flex gap-2" href={customer ? '/userProfile' : '/signup'}>
+            <Link prefetch={false} className="flex gap-2" href={customer ? '/userProfile' : '/signup'}>
               {customer ? 'My account' : 'Create account'} <ArrowUpRight size={19} />
-            </a>
+            </Link>
           )}
         </div>
       </footer>

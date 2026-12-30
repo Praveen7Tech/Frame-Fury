@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import { request } from './actions'
 import { pay, resultPage } from './pay'
@@ -9,12 +10,12 @@ export default function Checkout({ page: { view, data } }) {
       <>
         <p className="kicker">{data.orderId}</p>
         <h1 className="mb-8">{view === 'order-success' ? 'Order confirmed' : 'Payment failed'}</h1>
-        <a className="btn" href="/userProfile#orders">
+        <Link prefetch={false} className="btn" href="/userProfile#orders">
           View orders
-        </a>{' '}
-        <a className="outlineBtn" href="/">
+        </Link>{' '}
+        <Link prefetch={false} className="outlineBtn" href="/">
           Home
-        </a>
+        </Link>
       </>
     )
   return (
@@ -73,9 +74,9 @@ function Form({ cart, addresses, coupon, subTotal }) {
               {a.landMark}, {a.city}, {a.state} {a.pincode} · {a.phone}
             </label>
           ))}
-          <a className="underline" href="/addAddress?redirectTo=checkout">
+          <Link prefetch={false} className="underline" href="/addAddress?redirectTo=checkout">
             Add address
-          </a>
+          </Link>
         </fieldset>
         <fieldset className="panel stack">
           <legend>Delivery</legend>

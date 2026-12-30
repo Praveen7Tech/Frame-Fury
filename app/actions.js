@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import { Heart, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -136,9 +137,9 @@ export function Hero() {
           <em>{end}</em>
         </h1>
         <p className="max-w-sm">Supercars and hypercars, framed for your walls.</p>
-        <a href="/shoppingPage" className="btn">
+        <Link prefetch={false} href="/shoppingPage" className="btn">
           Explore gallery <ArrowUpRight size={20} />
-        </a>
+        </Link>
       </div>
       <div className="wrap row absolute bottom-6 inset-x-0">
         <span className="font-mono tracking-widest text-xs">

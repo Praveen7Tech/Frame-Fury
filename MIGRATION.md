@@ -419,3 +419,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] Format React pages services and regression suites for maintenance · production build passed, 25 Node tests passed including parent.
 - [x] P01 Capture navigation and reject unexpected browser dialogs | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P02 Route storefront and admin through native Next pages and expose guarded JSON reads | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
+- [x] P03 Navigate with Next Link and searchable URL forms | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.

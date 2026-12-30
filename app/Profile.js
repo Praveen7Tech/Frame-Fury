@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heading } from './Shell'
 import { Pages } from './Catalogue'
 import { Action } from './actions'
@@ -106,9 +107,9 @@ export default function Profile({ page }) {
           ['#Referral', 'Referrals'],
           ['/wallet', 'Wallet'],
         ].map(([href, text]) => (
-          <a key={href} className="chip" href={href}>
+          <Link prefetch={false} key={href} className="chip" href={href}>
             {text}
-          </a>
+          </Link>
         ))}
       </nav>
       <h2 id="orders">Order history</h2>
@@ -116,15 +117,17 @@ export default function Profile({ page }) {
         {orders.length ? (
           orders.map((o) => <OrderCard order={o} key={o._id} />)
         ) : (
-          <a href="/shoppingPage">No orders yet. Explore the gallery →</a>
+          <Link prefetch={false} href="/shoppingPage">
+            No orders yet. Explore the gallery →
+          </Link>
         )}
       </div>
       <Pages page={page} href={(n) => '/userProfile?page=' + n + '#orders'} />
       <div className="row">
         <h2 id="address">Addresses</h2>
-        <a className="btn" href="/addAddress">
+        <Link prefetch={false} className="btn" href="/addAddress">
           Add address
-        </a>
+        </Link>
       </div>
       <div className="fields">
         {userAddress?.address?.map((a) => (
@@ -138,7 +141,9 @@ export default function Profile({ page }) {
               {a.phone} / {a.altPhone}
             </p>
             <div className="row">
-              <a href={'/editAddress?id=' + a._id}>Edit address</a>
+              <Link prefetch={false} href={'/editAddress?id=' + a._id}>
+                Edit address
+              </Link>
               <Action
                 path={'/deleteAddress?id=' + a._id}
                 method="DELETE"
@@ -166,7 +171,9 @@ export default function Profile({ page }) {
             </label>
             <span>{u.email}</span>
             <button className="btn">Save changes</button>
-            <a href="/changePassword">Change password</a>
+            <Link prefetch={false} href="/changePassword">
+              Change password
+            </Link>
           </form>
         </section>
         <section>

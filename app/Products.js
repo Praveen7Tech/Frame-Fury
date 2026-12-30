@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heading } from './Shell'
 import { Pagination, Search } from './Management'
 import { Offer } from './Categories'
@@ -13,9 +14,9 @@ export default function Products({ page }) {
       <>
         <div className="row">
           <Heading label="Catalogue">Products</Heading>
-          <a href="/admin/addProducts" className="btn">
+          <Link prefetch={false} href="/admin/addProducts" className="btn">
             Add product
-          </a>
+          </Link>
         </div>
         <Search page={page} label="Search products" />
         <div className="stack">
@@ -32,7 +33,9 @@ export default function Products({ page }) {
                 </p>
               </div>
               <Offer item={x} product />
-              <a href={'/admin/editProduct?id=' + x._id}>Edit product</a>
+              <Link prefetch={false} href={'/admin/editProduct?id=' + x._id}>
+                Edit product
+              </Link>
               <Action
                 path={x.isBlocked ? '/admin/unblockProduct' : '/admin/blockProduct'}
                 method="PATCH"

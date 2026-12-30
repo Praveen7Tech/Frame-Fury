@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Heading } from './Shell'
 import { Pagination } from './Management'
 import { money } from './gallery'
@@ -8,14 +9,15 @@ export default function Reports({ page }) {
       <Heading label="Administration">Sales report</Heading>
       <nav className="flex gap-3 flex-wrap">
         {['all', 'daily', 'weekly', 'monthly', 'yearly'].map((key) => (
-          <a
+          <Link
+            prefetch={false}
             key={key}
             className="chip capitalize"
             aria-current={!q.startDate && (q.filterType || 'all') === key ? 'page' : undefined}
             href={'/admin/saleReport?filterType=' + key}
           >
             {key}
-          </a>
+          </Link>
         ))}
       </nav>
       <form action="/admin/saleReport" className="flex flex-wrap items-end gap-4 my-5">
@@ -80,7 +82,9 @@ export default function Reports({ page }) {
               {d.order.map((o) => (
                 <tr key={o._id}>
                   <td>
-                    <a href={'/admin/orderView/' + o._id}>{o.orderId}</a>
+                    <Link prefetch={false} href={'/admin/orderView/' + o._id}>
+                      {o.orderId}
+                    </Link>
                   </td>
                   <td>{o.createdAt.slice(0, 10)}</td>
                   <td>{o.userId?.name || o.address.name}</td>

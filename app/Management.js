@@ -1,3 +1,5 @@
+import Form from 'next/form'
+import Link from 'next/link'
 import { Heading } from './Shell'
 import { Pages } from './Catalogue'
 import { OrderCard } from './Order'
@@ -5,7 +7,7 @@ import { Action } from './actions'
 
 export function Search({ page, label }) {
   return (
-    <form className="flex items-center gap-3 max-w-xl mb-6" action={page.path}>
+    <Form prefetch={false} className="flex items-center gap-3 max-w-xl mb-6" action={page.path}>
       <input
         type="search"
         name="search"
@@ -14,8 +16,10 @@ export function Search({ page, label }) {
         placeholder={label}
       />
       <button className="btn">Search</button>
-      <a href={page.path}>Clear</a>
-    </form>
+      <Link prefetch={false} href={page.path}>
+        Clear
+      </Link>
+    </Form>
   )
 }
 export function Pagination({ page }) {
