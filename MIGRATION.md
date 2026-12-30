@@ -1,12 +1,30 @@
 # FrameFury migration report
 
+## Native App Router and white gallery update
+
+Branch `migration/native-app-router` continues from `610d63f`. The application revision for this verification is `39a406e`. Six code and test checkpoints are listed at the bottom of this file. The previous design and its original screenshots remain in Git.
+
+| Area | Implementation and evidence |
+|---|---|
+| Routing | 43 page files, segment-specific loading placeholders and an admin layout. The build route list shows the separate routes. Express keeps same-origin sessions, form POST handling and permissions. Page data is also available under GET /api/pages. Tests check the home JSON response and protected cart. |
+| Navigation | Next Link and Form handle internal navigation and search. Chrome verifies the home to gallery transition preserves the browser document and waits for filtered admin results. Existing URLs, including /oderFailure, are retained. |
+| Gallery | White surfaces, navy typography and cobalt actions. Three existing upload assets are copied to static gallery paths so editing products cannot delete the hero. The responsive management sidebar becomes wrapping links at narrow widths. |
+| Feedback | Radix Alert Dialog 1.2.8 manages modal focus and dismissal. Sonner 2.0.8 shows transient notifications. Chrome fails on browser dialogs, checks cart removal cancellation with Escape and focus restoration, then confirms an admin category change and checks its database result. |
+| Shared state | Zustand 5.1.1 tracks session-derived badge counts and saved print state. Tests toggle a product in the wishlist, check both counts and verify the cart badge after adding it. Financial state and authorization stay on the server. |
+
+Clean checkout results at 39a406e included a successful npm ci, production build, 25 passing Node checks, three passing browser journeys plus their parent, 18 screenshots and zero known npm vulnerabilities. npm blocked the bcrypt and core-js install scripts. Hashing and sign-in passed using the prebuilt binary on Windows. See [test output](docs/verification.txt) and [screenshots](docs/proof).
+
+The clean run uses a local replica set, Chrome and test-mode credentials. Network fixtures replace mail, Google and payment responses. External services, alternate browsers, production proxy configuration and the full manual test matrix remain outside this run. This remains a single-process Express custom server with a request-scoped data bridge. Use npm start instead of next start. The browser preview uses disposable records and your existing artwork.
+
+## Earlier migration record
+
 Branch `migration/next-ui` carries the Express and Next integration, the Midnight Garage Gallery redesign and security updates. All 44 EJS files are retired. The baseline below describes the original source, including unsafe behavior deliberately superseded with approval. Use [README](README.md) for current configuration, [original test results](tests/BASELINE.md) for historical behavior, and [the registry comparison](DEPENDENCIES.md) for all direct and indirect packages.
 
 ## Phase 3 verification and remaining work
 
-- [x] G04 Clean Windows checkout of application revision 470e4ab. npm ci, production build, 25 Node checks, three Chrome journeys plus their parent and npm audit all exited successfully. Audit found zero known vulnerabilities. Fifteen screenshots are included. npm 12 blocked bcrypt and core-js install scripts by default. The prebuilt bcrypt binary worked on Windows x64, including password hash and login checks. Verify native support before deploying on another platform.
+- [x] G04 Clean Windows checkout of application revision 470e4ab. npm ci, production build, 25 Node checks, three Chrome journeys plus their parent and npm audit all exited successfully. Audit found zero known vulnerabilities. The original run included fifteen screenshots. npm 12 blocked bcrypt and core-js install scripts by default. The prebuilt bcrypt binary worked on Windows x64, including password hash and login checks. Verify native support before deploying on another platform.
 
-The [clean verification transcript](docs/verification.txt) records the install, webpack production build, tests and npm audit. [Browser screenshots](docs/proof) show synthetic accounts and records on a disposable replica set. Node counts include parent tests. Reference IDs in the output point to the original test design. The checked implementation entries at the end of this file record the gates actually run. The original unchecked items are the broader manual test plan. Coverage of one scenario does not establish all permutations in its row.
+The latest [clean verification transcript](docs/verification.txt) records the install, webpack production build, tests and npm audit. [Browser screenshots](docs/proof) show synthetic accounts and records on a disposable replica set. Node counts include parent tests. Reference IDs in the output point to the original test design. The checked implementation entries at the end of this file record the gates actually run. The original unchecked items are the broader manual test plan. Coverage of one scenario does not establish all permutations in its row.
 
 | IDs | Evidence and boundaries |
 |---|---|
@@ -417,6 +435,9 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] Share gallery and checkout pricing with unit tests for offer precedence and rounding · production build passed, 25 Node tests passed including parent.
 - [x] S13 Limit error logging and verify keyboard navigation reduced motion and tablet checkout · production build passed, 25 Node tests passed including parent. Playwright passed at 390, 820 and 1440 px.
 - [x] Format React pages services and regression suites for maintenance · production build passed, 25 Node tests passed including parent.
+
+## Native route checkpoints
+
 - [x] P01 Capture navigation and reject unexpected browser dialogs | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P02 Route storefront and admin through native Next pages and expose guarded JSON reads | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P03 Navigate with Next Link and searchable URL forms | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.

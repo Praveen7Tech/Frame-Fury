@@ -1,6 +1,6 @@
 # Dependency record
 
-Checked 30 December 2026 using the npm registry latest tag for all 451 unique names in the original and migrated lockfiles, including platform-specific packages. The original snapshot is ddc3448. A dash means absent. Multiple versions reflect dependency trees. Transitive packages retain their parents’ compatibility constraints. The registry now marks the latest @types/pako stub deprecated. The installed 2.0.4 comes through jsPDF and fast-png and has no lockfile deprecation notice.
+Checked 30 December 2026 using the npm registry latest tag for all 477 unique names in the original and migrated lockfiles, including platform-specific packages. The original snapshot is ddc3448. A dash means absent. Multiple versions reflect dependency trees. Transitive packages retain their parents’ compatibility constraints. The registry now marks the latest @types/pako stub deprecated. The installed 2.0.4 comes through jsPDF and fast-png and has no lockfile deprecation notice.
 
 ## Direct packages
 
@@ -8,6 +8,7 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 |---|---|---|---|
 | [@fontsource-variable/archivo](https://registry.npmjs.org/%40fontsource-variable%2Farchivo/latest) | - | 6.0.2 | 6.0.2 |
 | [@playwright/test](https://registry.npmjs.org/%40playwright%2Ftest/latest) | - | 1.66.1 | 1.66.1 |
+| [@radix-ui/react-alert-dialog](https://registry.npmjs.org/%40radix-ui%2Freact-alert-dialog/latest) | - | 1.2.8 | 1.2.8 |
 | [@tailwindcss/postcss](https://registry.npmjs.org/%40tailwindcss%2Fpostcss/latest) | - | 4.3.5 | 4.3.5 |
 | [axios](https://registry.npmjs.org/axios/latest) | 1.7.9 | 1.23.0 | 1.23.0 |
 | [bcrypt](https://registry.npmjs.org/bcrypt/latest) | 5.1.1 | 6.0.0 | 6.0.0 |
@@ -39,9 +40,11 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [react](https://registry.npmjs.org/react/latest) | - | 19.3.1 | 19.3.1 |
 | [react-dom](https://registry.npmjs.org/react-dom/latest) | - | 19.3.1 | 19.3.1 |
 | [sharp](https://registry.npmjs.org/sharp/latest) | 0.33.5 | 0.35.6 | 0.35.6 |
+| [sonner](https://registry.npmjs.org/sonner/latest) | - | 2.0.8 | 2.0.8 |
 | [tailwindcss](https://registry.npmjs.org/tailwindcss/latest) | - | 4.3.5 | 4.3.5 |
 | [uuid](https://registry.npmjs.org/uuid/latest) | 8.3.2, 11.0.3 | - | 14.0.3 |
 | [write-excel-file](https://registry.npmjs.org/write-excel-file/latest) | - | 4.1.24 | 4.1.24 |
+| [zustand](https://registry.npmjs.org/zustand/latest) | - | 5.1.1 | 5.1.1 |
 
 ## Indirect packages
 
@@ -114,6 +117,22 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [@next/swc-win32-x64-msvc](https://registry.npmjs.org/%40next%2Fswc-win32-x64-msvc/latest) | - | 16.5.3 | 16.5.3 |
 | [@noble/ciphers](https://registry.npmjs.org/%40noble%2Fciphers/latest) | - | 2.5.0 | 2.5.0 |
 | [@noble/hashes](https://registry.npmjs.org/%40noble%2Fhashes/latest) | - | 2.5.1 | 2.5.1 |
+| [@radix-ui/react-compose-refs](https://registry.npmjs.org/%40radix-ui%2Freact-compose-refs/latest) | - | 1.1.7 | 1.1.7 |
+| [@radix-ui/react-context](https://registry.npmjs.org/%40radix-ui%2Freact-context/latest) | - | 1.3.2 | 1.3.2 |
+| [@radix-ui/react-dialog](https://registry.npmjs.org/%40radix-ui%2Freact-dialog/latest) | - | 1.3.8 | 1.3.8 |
+| [@radix-ui/react-dismissable-layer](https://registry.npmjs.org/%40radix-ui%2Freact-dismissable-layer/latest) | - | 1.3.1 | 1.3.1 |
+| [@radix-ui/react-focus-guards](https://registry.npmjs.org/%40radix-ui%2Freact-focus-guards/latest) | - | 1.2.4 | 1.2.4 |
+| [@radix-ui/react-focus-scope](https://registry.npmjs.org/%40radix-ui%2Freact-focus-scope/latest) | - | 1.4.1 | 1.4.1 |
+| [@radix-ui/react-id](https://registry.npmjs.org/%40radix-ui%2Freact-id/latest) | - | 1.1.9 | 1.1.9 |
+| [@radix-ui/react-portal](https://registry.npmjs.org/%40radix-ui%2Freact-portal/latest) | - | 1.3.3 | 1.3.3 |
+| [@radix-ui/react-presence](https://registry.npmjs.org/%40radix-ui%2Freact-presence/latest) | - | 1.1.17 | 1.1.17 |
+| [@radix-ui/react-primitive](https://registry.npmjs.org/%40radix-ui%2Freact-primitive/latest) | - | 2.2.6 | 2.2.6 |
+| [@radix-ui/react-slot](https://registry.npmjs.org/%40radix-ui%2Freact-slot/latest) | - | 1.5.6 | 1.5.6 |
+| [@radix-ui/react-use-callback-ref](https://registry.npmjs.org/%40radix-ui%2Freact-use-callback-ref/latest) | - | 1.1.9 | 1.1.9 |
+| [@radix-ui/react-use-controllable-state](https://registry.npmjs.org/%40radix-ui%2Freact-use-controllable-state/latest) | - | 1.3.6 | 1.3.6 |
+| [@radix-ui/react-use-effect-event](https://registry.npmjs.org/%40radix-ui%2Freact-use-effect-event/latest) | - | 0.0.9 | 0.0.9 |
+| [@radix-ui/react-use-layout-effect](https://registry.npmjs.org/%40radix-ui%2Freact-use-layout-effect/latest) | - | 1.1.8 | 1.1.8 |
+| [@radix-ui/utils](https://registry.npmjs.org/%40radix-ui%2Futils/latest) | - | 0.0.8 | 0.0.8 |
 | [@standard-schema/spec](https://registry.npmjs.org/%40standard-schema%2Fspec/latest) | - | 1.1.0 | 1.1.0 |
 | [@swc/helpers](https://registry.npmjs.org/%40swc%2Fhelpers/latest) | 0.5.15 | 0.5.24 | 0.5.24 |
 | [@tailwindcss/node](https://registry.npmjs.org/%40tailwindcss%2Fnode/latest) | - | 4.3.5 | 4.3.5 |
@@ -225,6 +244,7 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [depd](https://registry.npmjs.org/depd/latest) | 2.0.0 | 2.0.0 | 2.0.0 |
 | [destroy](https://registry.npmjs.org/destroy/latest) | 1.2.0 | - | 1.2.0 |
 | [detect-libc](https://registry.npmjs.org/detect-libc/latest) | 2.0.3 | 2.1.2 | 2.1.2 |
+| [detect-node-es](https://registry.npmjs.org/detect-node-es/latest) | - | 1.1.0 | 1.1.0 |
 | [dfa](https://registry.npmjs.org/dfa/latest) | 1.2.0 | 2.0.0 | 2.0.0 |
 | [dompurify](https://registry.npmjs.org/dompurify/latest) | 2.5.8 | 3.5.2 | 3.5.2 |
 | [dunder-proto](https://registry.npmjs.org/dunder-proto/latest) | - | 1.0.1 | 1.0.1 |
@@ -263,6 +283,7 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [function-bind](https://registry.npmjs.org/function-bind/latest) | 1.1.2 | 1.1.2 | 1.1.2 |
 | [gauge](https://registry.npmjs.org/gauge/latest) | 3.0.2 | - | 5.0.2 |
 | [get-intrinsic](https://registry.npmjs.org/get-intrinsic/latest) | 1.2.4 | 1.3.0 | 1.3.2 |
+| [get-nonce](https://registry.npmjs.org/get-nonce/latest) | - | 1.0.1 | 1.0.1 |
 | [get-proto](https://registry.npmjs.org/get-proto/latest) | - | 1.0.1 | 1.0.1 |
 | [glob](https://registry.npmjs.org/glob/latest) | 7.2.3 | - | 15.0.20 |
 | [glob-parent](https://registry.npmjs.org/glob-parent/latest) | 5.1.2 | - | 7.0.0 |
@@ -388,6 +409,9 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [random-bytes](https://registry.npmjs.org/random-bytes/latest) | 1.0.0 | 1.0.0 | 1.0.0 |
 | [range-parser](https://registry.npmjs.org/range-parser/latest) | 1.2.1 | 1.3.0 | 2.0.0 |
 | [raw-body](https://registry.npmjs.org/raw-body/latest) | 2.5.2 | 3.0.2 | 4.0.0 |
+| [react-remove-scroll](https://registry.npmjs.org/react-remove-scroll/latest) | - | 2.7.2 | 2.7.2 |
+| [react-remove-scroll-bar](https://registry.npmjs.org/react-remove-scroll-bar/latest) | - | 2.3.9 | 2.3.9 |
+| [react-style-singleton](https://registry.npmjs.org/react-style-singleton/latest) | - | 2.2.3 | 2.2.3 |
 | [readable-stream](https://registry.npmjs.org/readable-stream/latest) | 2.3.8, 3.6.2 | 4.8.0 | 4.8.0 |
 | [readdir-glob](https://registry.npmjs.org/readdir-glob/latest) | 1.1.3 | 4.0.1 | 4.0.1 |
 | [readdirp](https://registry.npmjs.org/readdirp/latest) | 3.6.0 | - | 5.1.1 |
@@ -450,6 +474,8 @@ Checked 30 December 2026 using the npm registry latest tag for all 451 unique na
 | [unicode-trie](https://registry.npmjs.org/unicode-trie/latest) | 2.0.0 | 3.0.0 | 3.0.0 |
 | [unpipe](https://registry.npmjs.org/unpipe/latest) | 1.0.0 | 1.0.0 | 1.0.0 |
 | [unzipper](https://registry.npmjs.org/unzipper/latest) | 0.10.14 | - | 0.12.5 |
+| [use-callback-ref](https://registry.npmjs.org/use-callback-ref/latest) | - | 1.3.3 | 1.3.3 |
+| [use-sidecar](https://registry.npmjs.org/use-sidecar/latest) | - | 1.1.3 | 1.1.3 |
 | [util-deprecate](https://registry.npmjs.org/util-deprecate/latest) | 1.0.2 | - | 1.0.2 |
 | [utils-merge](https://registry.npmjs.org/utils-merge/latest) | 1.0.1 | 1.0.1 | 1.0.1 |
 | [utrie](https://registry.npmjs.org/utrie/latest) | 1.0.2 | 1.0.2 | 1.0.2 |

@@ -1,6 +1,17 @@
 # FrameFury
 
-Midnight Garage Gallery is a JavaScript Next.js App Router storefront and admin console with an Express server. Express owns the original URLs, session checks, controllers and mutations. Pages can return JSON with `Accept: application/json`. For HTML, the server passes the same filtered data to a dynamic React Server Component using request-local storage. The Next build lists one dynamic page because Express dispatches the individual URLs. Run the custom server for both modes.
+FrameFury is a JavaScript Next.js App Router storefront and admin console with an Express custom server. Run commands from the project root. One Node process serves the UI, static uploads and API on the same origin.
+
+## How a request works
+
+1. Express restores the Mongo-backed session, checks permissions and runs the existing controller and service logic. A page can also be read as JSON with Accept application/json or the GET prefix /api/pages, for example /api/pages/productDetails?id=... .
+2. For HTML and React Server Component navigations, services/pages.js scopes that same data to the current request with AsyncLocalStorage. It passes the matched URL to Next. This avoids a second HTTP request and duplicate session handling. Start the app through Express because the Next server alone has no request context.
+3. Each route has its own page.js. Product details, gallery filters, account pages, order IDs and /admin routes resolve through the App Router. app/route-data.js supplies data and metadata. Only the shared chrome is wrapped by Screen. There is no central view switch. The admin segment has its own layout and loading state.
+4. Internal links use next/link and search forms use next/form, preserving query strings and browser history. Prefetching is disabled on these links to avoid speculative requests changing session filters or return destinations. OAuth, form posts, sign-in and settlement redirects retain full navigations when a new session or server response is needed.
+5. The session supplies initial cart and wishlist counts. The Zustand store in app/ShopState.js is scoped to each rendered shell. It applies confirmed server responses to badges and wishlist hearts. The server controls authorization, reservations, prices, orders and balances. No identity or payment credentials are stored in the UI store.
+6. Radix Alert Dialog handles keyboard focus, Escape and confirmation. Sonner displays success and error messages across client navigation. Forms retain inline validation. The white and cobalt theme uses Tailwind tokens, existing photography and a locally packaged font.
+
+The project keeps the frontend in app/ and the backend in controllers/, services/, routes/ and models/. This preserves the existing start commands and upload paths. The [custom server](https://nextjs.org/docs/app/guides/custom-server) requires a Node deployment. Pages using request-scoped data render dynamically.
 
 ## Local setup
 
