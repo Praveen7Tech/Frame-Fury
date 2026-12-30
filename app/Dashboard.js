@@ -11,7 +11,7 @@ function Ranking({ items, title, field }) {
             <strong>{x[field]}</strong>
             <span>{x.totalOrder}</span>
           </div>
-          <div className="bg-white/10 mt-2 rounded">
+          <div className="bg-slate-100 mt-2 rounded">
             <div
               className="h-2 bg-race rounded"
               style={{ width: (100 * x.totalOrder) / (items[0].totalOrder || 1) + '%' }}

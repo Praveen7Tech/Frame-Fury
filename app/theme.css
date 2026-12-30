@@ -1,10 +1,10 @@
 @import 'tailwindcss' source(none);
 @source "./";
 @theme {
-  --color-carbon: #0d0e10;
-  --color-race: #ff582d;
-  --color-paper: #f6f4ef;
-  --color-metal: #a9abb1;
+  --color-carbon: #ffffff;
+  --color-race: #204fc6;
+  --color-paper: #12213b;
+  --color-metal: #54647c;
 }
 body {
   background: var(--color-carbon);
@@ -29,16 +29,16 @@ body {
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --line: #323438;
-    --panel: #17181b;
+    color-scheme: light;
+    --line: #dfe5ef;
+    --panel: #ffffff;
   }
   main {
     min-height: 70vh;
   }
   header,
   footer {
-    background: #101113;
+    background: #ffffff;
     border-block: 1px solid var(--line);
   }
   footer {
@@ -95,7 +95,7 @@ body {
     margin: 0.8rem 0;
   }
   p {
-    color: #b9bbc2;
+    color: #495a73;
     max-width: 65ch;
     margin: 0.7rem 0 1.2rem;
   }
@@ -107,8 +107,8 @@ body {
   input,
   select,
   textarea {
-    border: 1px solid #45474d;
-    background: #101113;
+    border: 1px solid #a1afc3;
+    background: #ffffff;
     padding: 0.75rem 0.9rem;
     border-radius: 6px;
     width: 100%;
@@ -123,7 +123,7 @@ body {
     margin-right: 0.6rem;
   }
   input::placeholder {
-    color: #999ca5;
+    color: #617089;
   }
   td,
   th {
@@ -199,7 +199,7 @@ body {
     position: absolute;
     border-radius: 20px;
     background: var(--color-race);
-    color: #100b09;
+    color: #ffffff;
     font-size: 0.68rem;
     padding: 0 0.3rem;
     right: -10px;
@@ -210,13 +210,13 @@ body {
     right: 0;
     top: 2.2rem;
     z-index: 20;
-    background: #1b1c20;
+    background: #ffffff;
     padding: 1.2rem;
     border: 1px solid var(--line);
     display: grid;
     gap: 1rem;
     min-width: 11rem;
-    box-shadow: 0 16px 45px #0009;
+    box-shadow: 0 16px 45px #18284a24;
   }
   .heading {
     margin: 1rem 0 2rem;
@@ -237,22 +237,22 @@ body {
     border-radius: 5px;
     padding: 0.75rem 1.25rem;
     background: var(--color-race);
-    color: #0c0d10;
+    color: #ffffff;
     font-weight: 750;
     font-size: 0.92rem;
   }
   .btn:hover {
-    background: #ff7950;
-    color: #000;
+    background: #14213d;
+    color: white;
     transform: translateY(-2px);
   }
   .outlineBtn {
     color: var(--color-paper);
-    border: 1px solid #53555a;
+    border: 1px solid #bac6d8;
     background: transparent;
   }
   .outlineBtn:hover {
-    background: #27292c;
+    background: #14213d;
     color: white;
   }
   .panel,
@@ -293,7 +293,7 @@ body {
   }
   .error,
   [role='alert'] {
-    color: #ff987c;
+    color: #b42340;
   }
   @media (max-width: 1050px) {
     .tiles {
@@ -332,36 +332,139 @@ body {
 }
 
 .hero {
-  min-height: clamp(510px, 43vw, 720px);
-  background: #000;
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  padding: 3rem 0 6rem;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  background: linear-gradient(115deg, #f6f9ff, #e9eef7);
   border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  min-height: clamp(475px, 40vw, 730px);
 }
 .car {
-  position: absolute;
-  inset: 0 0 0 30%;
-  background-size: cover;
-  background-position: 47% 66%;
-  z-index: -1;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1/3;
   animation: arrive 0.55s ease-out;
 }
-.car::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #000, transparent 36%), linear-gradient(0deg, #000a, transparent 28%);
+.car img {
+  object-fit: cover;
+  object-position: center 48%;
 }
-.car.poster {
-  left: 42%;
-  background-position: 78% center;
-  background-size: auto 100%;
+.hero > .wrap {
+  grid-column: 1;
+  padding-left: max(5vw, calc(50vw - 720px));
+  margin: 0;
+  width: 100%;
+  padding-right: 1rem;
 }
+.hero > .wrap.relative {
+  align-self: center;
+  padding-top: clamp(2rem, 4vw, 5rem);
+}
+.hero-controls {
+  align-self: end;
+  padding-bottom: 2rem;
+  max-width: calc(max(5vw, 50vw - 720px) + 19rem);
+}
+.hero .round {
+  background: white;
+}
+.hero .btn {
+  border-radius: 8px;
+  min-height: 50px;
+  padding-inline: 1.45rem;
+}
+.panel {
+  box-shadow: 0 4px 16px #13274e06;
+}
+footer {
+  background: #f7f9fc;
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .hero > .wrap.relative {
+    grid-row: 1;
+    padding-top: 1.35rem;
+    padding-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 13vw, 5.4rem);
+  }
+  .hero p:not(.kicker) {
+    margin: 1rem 0;
+  }
+  .hero > .wrap {
+    padding-inline: 5vw;
+  }
+  .car {
+    grid-column: 1;
+    grid-row: 2;
+    aspect-ratio: 1.35;
+    width: 100%;
+  }
+  .hero-controls {
+    grid-row: 3;
+    max-width: none;
+    padding-block: 0.65rem;
+  }
+}
+.admin-workspace {
+  background: #f6f8fc;
+  min-height: 100vh;
+}
+.admin-workspace main h1 {
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+.admin-workspace main h2 {
+  font-size: 1.4rem;
+}
+.admin-workspace .admin-nav {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding-block: 1.25rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.admin-nav a {
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+}
+.admin-nav a[aria-current],
+.admin-nav a:hover {
+  background: #e3edff;
+  color: var(--color-race);
+}
+@media (min-width: 1060px) {
+  .admin-workspace:has(.admin-nav) {
+    display: grid;
+    grid-template-columns: clamp(14rem, 17vw, 18rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .admin-workspace header {
+    grid-column: 1/-1;
+  }
+  .admin-workspace .admin-nav {
+    width: 100%;
+    padding: 2rem 1rem;
+    background: white;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+  }
+  .admin-nav a {
+    padding: 0.8rem 1.15rem;
+  }
+  .admin-workspace:has(.admin-nav) footer {
+    display: none;
+  }
+  .admin-workspace .sr-only:focus {
+    grid-column: 1/-1;
+  }
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -369,10 +472,10 @@ body {
   }
 }
 .hero h1 {
-  font-size: clamp(3.5rem, 6.9vw, 8.5rem);
+  font-size: clamp(3rem, 6vw, 7rem);
   text-transform: uppercase;
   line-height: 0.9;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: -0.065em;
 }
 .hero em {
@@ -384,7 +487,7 @@ body {
 }
 .chip,
 .round {
-  border: 1px solid #404248;
+  border: 1px solid #c4cfe0;
   min-height: 40px;
   border-radius: 40px;
   padding: 0.5rem 1rem;
@@ -394,7 +497,7 @@ body {
 .chip[aria-current],
 .chip:hover,
 .round:hover {
-  background: #252527;
+  background: #edf3ff;
   border-color: var(--color-race);
 }
 .round {
@@ -408,7 +511,7 @@ body {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at top, #43464b, #202226 56%, #151619);
+  background: radial-gradient(ellipse at top, #fff, #f3f5f8 56%, #e6eaf0);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -417,9 +520,9 @@ body {
   width: 76%;
   height: 76%;
   object-fit: contain;
-  background: #090909;
+  background: white;
   border: 6px ridge #292a2b;
-  box-shadow: 0 16px 24px #0009;
+  box-shadow: 0 16px 24px #18284a24;
   transition:
     opacity 0.3s,
     transform 0.3s;
@@ -435,25 +538,6 @@ body {
   display: none;
 }
 @media (max-width: 760px) {
-  .hero {
-    min-height: 660px;
-    align-items: start;
-  }
-  .car,
-  .car.poster {
-    inset: 41% 0 0;
-    background-position: center 63%;
-    background-size: cover;
-  }
-  .car::before {
-    background: linear-gradient(#000, transparent 35%, transparent 72%, #000);
-  }
-  .hero h1 {
-    font-size: clamp(3rem, 15vw, 6rem);
-  }
-  .hero p:not(.kicker) {
-    margin: 1rem 0;
-  }
   .frame img {
     border-width: 3px;
   }
@@ -463,13 +547,6 @@ body {
   }
 }
 
-@media (max-width: 760px) {
-  .car:not(.poster) {
-    background-size: 145% auto;
-    background-repeat: no-repeat;
-    background-position: center 60%;
-  }
-}
 @media (max-width: 360px) {
   .wordmark {
     font-size: 0.85rem;

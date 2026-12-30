@@ -49,7 +49,7 @@ export async function pay(data, wallet = false) {
       order_id: remote.orderId,
       handler: finish,
       modal: { ondismiss: () => finish() },
-      theme: { color: '#ff582d' },
+      theme: { color: '#204fc6' },
     }).open()
   })
 }

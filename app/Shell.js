@@ -35,7 +35,12 @@ const management = [
 ]
 function Links({ page }) {
   return (page.admin ? management : nav).map(([href, title]) => (
-    <Link prefetch={false} key={href} href={href} aria-current={page.path === href ? 'page' : undefined}>
+    <Link
+      prefetch={false}
+      key={href}
+      href={href}
+      aria-current={(page.path.replace(/\/$/, '') || '/') === href ? 'page' : undefined}
+    >
       {title}
     </Link>
   ))
@@ -125,7 +130,7 @@ export default function Shell({ page, children }) {
         </div>
       </header>
       {admin && page.view !== 'admin-login' && (
-        <nav className="wrap flex gap-5 flex-wrap py-5 text-sm">
+        <nav className="wrap admin-nav">
           <Links page={page} />
         </nav>
       )}

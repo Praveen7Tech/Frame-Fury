@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useState } from 'react'
 import { Heart, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -112,20 +113,24 @@ export function Buy({ id, wished, available = true, wide = false }) {
   )
 }
 const slides = [
-  ['mclaren.jpg', 'Frame', 'the rush.'],
-  ['banner-2.webp', 'Art in', 'motion.'],
-  ['banner-4.webp', 'Racing', 'icons.'],
+  ['1737784818029-cropped-img-1737784783635-1.png', 'Frame', 'the rush.'],
+  ['1737786901944-cropped-img-1737786879628-1.png', 'Art in', 'motion.'],
+  ['1737787310125-cropped-img-1737787299620-2.png', 'Racing', 'icons.'],
 ]
 export function Hero() {
   const [i, set] = useState(0)
   const [img, line, end] = slides[i]
   return (
     <section className="hero" aria-label="Gallery highlights">
-      <div
-        key={i}
-        className={'car ' + (i ? 'poster' : '')}
-        style={{ backgroundImage: 'url("/assets/imgs/banner/' + img + '")' }}
-      />
+      <div key={i} className="car">
+        <Image
+          fill
+          priority={i === 0}
+          sizes="(max-width:760px) 100vw, 50vw"
+          src={'/assets/imgs/gallery/' + img}
+          alt="Framed automotive print in a studio interior"
+        />
+      </div>
       <div className="wrap relative">
         <p className="kicker flex items-center gap-3">
           <span className="w-9 h-px bg-race" />
@@ -141,7 +146,7 @@ export function Hero() {
           Explore gallery <ArrowUpRight size={20} />
         </Link>
       </div>
-      <div className="wrap row absolute bottom-6 inset-x-0">
+      <div className="wrap row hero-controls">
         <span className="font-mono tracking-widest text-xs">
           0{i + 1} <span className="text-metal">/ 03</span>
         </span>
