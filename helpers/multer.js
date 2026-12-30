@@ -9,6 +9,9 @@ module.exports = (req,res,next)=>parse(req,res,async error=>{
   if(error) return res.status(400).json({message:'Choose up to four images under 8 MB each'})
   try {
     if(Object.values(req.body).some(x=>typeof x!=='string')) throw Error()
+    const {productName,description,regularPrice,salePrice,quantity,category}=req.body
+    if(!productName?.trim()||!description?.trim()||!category||!/^\d+$/.test(quantity)||!Number.isSafeInteger(+quantity)||![regularPrice,salePrice].every(p=>/^\d+(\.\d{1,2})?$/.test(p))||+salePrice>+regularPrice||(!req.params.id&&!req.files.length)) return res.status(400).json({message:'Check the product name, category, stock, price and image'})
+    await fs.mkdir(path.join(directory,'resized'),{recursive:true})
     const files = []
     for(const file of req.files || []){
       const image = sharp(file.buffer,{limitInputPixels:24000000})

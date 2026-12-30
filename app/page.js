@@ -1,3 +1,4 @@
+import Products from './Products'
 import Categories from './Categories'
 import Management from './Management'
 import Profile from './Profile'
@@ -29,6 +30,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["products","product-add","edit-product"].includes(page.view))return <Products page={page}/>
   if (["category","edit-category"].includes(page.view))return <Categories page={page}/>
   if (["customers","orderList","referal-page"].includes(page.view))return <Management page={page}/>
   if (["profile","wallet","add-address","edit-address"].includes(page.view))return <Profile page={page}/>
