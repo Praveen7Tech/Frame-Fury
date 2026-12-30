@@ -6,7 +6,8 @@
     "start": "node app.js",
     "build": "next build --webpack",
     "test": "node --test --test-reporter=spec tests/baseline.test.js",
-    "dev": "node dev.js"
+    "dev": "node dev.js",
+    "test:e2e": "node --test --test-reporter=spec tests/browser.test.js"
   },
   "keywords": [],
   "author": "",

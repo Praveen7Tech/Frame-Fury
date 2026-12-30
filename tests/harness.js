@@ -137,7 +137,7 @@ async function start(t) {
   assert.equal(mongoose.connection.name, 'framefury_baseline')
   assert.equal(mongoose.connection.port, port)
   await Promise.all(Object.values(mongoose.models).map(model => model.init()))
-  return { ...mongoose.models, mail, gateway, payments, uploads,
+  return { ...mongoose.models, origin:'http://'+host+':'+server.address().port, mail, gateway, payments, uploads,
     browser: () => browser('http://' + host + ':' + server.address().port) }
 }
 

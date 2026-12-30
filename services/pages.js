@@ -22,7 +22,7 @@ function install(app){
       if (!migrated.has(view)) return render(view,data)
       try{
         if(view==='shopping-page') data.wishList=(await require('../models/wishListSchema').findOne({userId:req.user._id}))?.products.map(x=>String(x.productId))||[]
-        const page = {view, path:req.originalUrl.split('?')[0], query:req.query, admin:req.originalUrl.startsWith('/admin'),
+        const page = {view, path:req.originalUrl.split('?')[0], query:{...req.query}, admin:req.originalUrl.startsWith('/admin'),
           customer:req.session.user?.name, cartCount:req.session.cartCount || 0,
           wishListCount:req.session.wishListCount || 0, data:safeData(data)}
         if(req.get('accept')?.includes('application/json')) return res.json(page)
