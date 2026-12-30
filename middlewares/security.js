@@ -15,8 +15,7 @@ module.exports = function protect(app) {
     res.set('Cache-Control','no-store')
     if (unsafe(req.body) || unsafe(req.query) ||
         Object.values(req.query).some(x=>typeof x!=='string') ||
-        Object.entries(req.body||{}).some(([key,x])=>x!==null && typeof x==='object' &&
-          !(key==='orders' && Array.isArray(x) && req.path.startsWith('/admin/')))) {
+        Object.entries(req.body||{}).some(([key,x])=>x!==null && typeof x==='object')) {
       return res.status(400).json({message:'Invalid input'})
     }
     if (['GET','HEAD','OPTIONS'].includes(req.method)) return next()

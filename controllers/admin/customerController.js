@@ -37,7 +37,7 @@ const customerInfo = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.redirect("/admin/pageerror");
+        res.redirect("/admin/pageError");
     }
 };
 

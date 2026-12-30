@@ -36,7 +36,7 @@ const orderList = async (req, res) => {
         });
     } catch (error) {
         console.error("Error in load order page", error);
-        res.redirect("/pageerror");
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -53,7 +53,7 @@ const orderView = async (req, res) => {
         res.page("order-view", { order });
     } catch (error) {
         console.error("Error fetching order details:", error);
-        res.redirect("/admin/pageerror");
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -70,7 +70,7 @@ const EditStatusPage = async (req, res) => {
         res.page("order-statusEdit", { order, orderStatuses })
     } catch (error) {
         console.error("Error in update order status", error);
-        res.redirect("/admin/pageerror")
+        res.redirect("/admin/pageError")
     }
 }
 

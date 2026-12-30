@@ -6,11 +6,8 @@ const GenerateReferral = async (req, res) => {
     try {
         const userId = req.session.user;
         const { name } = req.body;
-        console.log("name-", name);
-        console.log("userid-", userId);
 
         const generateRefferal = `${name.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
-        console.log("rrefer", generateRefferal);
 
         const user = await User.findById(userId);
         user.referralCode = generateRefferal;

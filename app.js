@@ -1,7 +1,6 @@
 const express = require("express");
 const path = require("path");
 const dotenv = require("dotenv");
-//const flash = require("connect-flash")
 const { MongoStore } = require("connect-mongo")
 const session = require("express-session");
 const passport = require("./config/passport")
@@ -33,27 +32,11 @@ app.use(session({
 
 require("./middlewares/security")(app)
 
-// cart & wishlist count is passing to all templates in header
-app.use((req, res, next) => {
-    res.locals.cartCount = req.session.cartCount || 0;
-    res.locals.wishListCount = req.session.wishListCount || 0;
-    next();
-});
-
-
-// accessing passport
+// Restore the signed-in identity before resolving a page.
 app.use(passport.initialize());
 app.use(passport.session())
 
 
-app.use((req, res, next) => {
-    res.set("cache-control", "no-store")
-    next();
-})
-
-
-app.set("view engine", "ejs");
-app.set("views", [path.join(__dirname, "views/user"), path.join(__dirname, "views/admin")]);
 app.use(express.static(path.join(__dirname, "public")))
 
 

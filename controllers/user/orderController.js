@@ -31,7 +31,6 @@ const orderSuccess = async (req, res) => {
     try {
         const orderId = req.query.orderId
         const user = req.session.user
-        console.log("user success", user, orderId)
         res.page("order-success", { user, orderId })
     } catch (error) {
         console.log("Error in showing order success page", error)

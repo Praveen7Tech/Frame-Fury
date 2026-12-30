@@ -25,7 +25,7 @@ const categoryInfo = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.redirect("/pageerror");
+        res.redirect("/admin/pageError");
     }
 }
 
@@ -59,7 +59,7 @@ const listCategory = async (req, res) => {
         await Category.updateOne({ _id: id }, { $set: { isListed: true } });
         res.json({success:true})
     } catch (error) {
-        res.redirect("/pageerror")
+        res.redirect("/admin/pageError")
     }
 }
 
@@ -70,7 +70,7 @@ const unlistCategory = async (req, res) => {
         await Category.updateOne({ _id: id }, { $set: { isListed: false } });
         res.json({success:true})
     } catch (error) {
-        res.redirect("/pageerror")
+        res.redirect("/admin/pageError")
     }
 }
 
@@ -81,7 +81,7 @@ const editCategory = async (req, res) => {
         const category = await Category.findOne({ _id: id })
         res.page("edit-category", { category: category })
     } catch (error) {
-        res.redirect("/pageerror")
+        res.redirect("/admin/pageError")
     }
 }
 

@@ -17,7 +17,7 @@ const productAddpage = async (req, res) => {
         });
 
     } catch (error) {
-        res.redirect("/pageerror");
+        res.redirect("/admin/pageError");
     }
 }
 
@@ -75,7 +75,7 @@ const addProducts = async (req, res) => {
         }
     } catch (error) {
         console.error("Error saving new product", error);
-        return res.redirect("/admin/pageerror");
+        return res.redirect("/admin/pageError");
     }
 };
 
@@ -119,7 +119,7 @@ const getAllProducts = async (req, res) => {
         }
     } catch (error) {
         console.error("Error in getAllProducts:", error);
-        res.redirect("/admin/pageerror");
+        res.redirect("/admin/pageError");
     }
 };
 
@@ -205,7 +205,7 @@ const updateProduct = async (req, res) => {
 
     } catch (error) {
         console.error("Error updating product", error);
-        res.redirect("/pageerror")
+        res.redirect("/admin/pageError")
 
     }
 }
@@ -220,7 +220,7 @@ const deleteImage = async (req, res) => {
         res.send({status:true})
     } catch (error) {
         console.error("Error in deleteImage:", error);
-        res.redirect("/pageerror");
+        res.redirect("/admin/pageError");
     }
 };
 

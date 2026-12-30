@@ -54,7 +54,7 @@ async function start(t) {
       fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 })
     }
   })
-  for (const file of ['app.js','config','constants','controllers','helpers','services','middlewares','models','routes','views']) {
+  for (const file of ['app.js','config','constants','controllers','helpers','services','middlewares','models','routes']) {
     fs.cpSync(path.join(root, file), path.join(tmp, file), { recursive: true })
   }
   fs.mkdirSync(path.join(uploads, 'resized'), { recursive: true })

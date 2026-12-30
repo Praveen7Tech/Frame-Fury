@@ -153,13 +153,13 @@ const logout = async (req, res) => {
         req.session.destroy(err => {
             if (err) {
                 console.log("Error destroying session");
-                return res.redirect("/pageerror")
+                return res.redirect("/admin/pageError")
             }
             res.redirect("/admin/login")
         })
     } catch (error) {
         console.log("unexpected error during Admin logout", error);
-        res.redirect("/pageerror")
+        res.redirect("/admin/pageError")
     }
 }
 
@@ -167,7 +167,6 @@ const logout = async (req, res) => {
 const filterData = async (req, res) => {
     try {
         const { filterValue } = req.query;
-        console.log("Query Filter Value:", filterValue);
 
         const today = new Date();
         let dayStart, dayEnd;
@@ -193,7 +192,6 @@ const filterData = async (req, res) => {
             dayEnd = new Date();
         }
 
-        console.log("Date Range:", { dayStart, dayEnd });
 
         // Aggregation for top products
         const products = await Order.aggregate([

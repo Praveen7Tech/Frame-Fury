@@ -375,3 +375,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] A02 Migrate quantity rankings and time filters to accessible charts · production build passed, 23 Node tests passed including parent.
 - [x] A11 A12 Migrate sales reports and export server-calculated filtered rows · production build passed, 23 Node tests passed including parent.
 - [x] G01 G02 Exercise real Chrome flows and serialize Express queries for React · production build passed, 23 Node tests passed including parent. Playwright passed at 390 and 1440 px.
+- [x] G03 Retire all 44 EJS files and legacy rendering dependencies · production build passed, 23 Node tests passed including parent. Playwright passed at 390 and 1440 px.
