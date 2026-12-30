@@ -1,4 +1,4 @@
-const ExcelJs = require("exceljs")
+const writeExcelFile = require('write-excel-file/node').default
 const PDFdocucument = require("pdfkit")
 const Order = require("../../models/orderSchema")
 const STATUS_CODE = require("../../constants/statuscode");
@@ -106,16 +106,12 @@ const downloadReport = async (req, res) => {
     try {
         const { saleCount, totalSale, overallDiscount, couponDiscount, orders } = req.body;
 
-        // craete excel workbook and worksheet
-        const workBook = new ExcelJs.Workbook();
-        const workSheet = workBook.addWorksheet("Sales Report");
-
-        // create header row
-        workSheet.addRow(["Date", "Name", "Email", "Address", "Product Details", "Payment Method", "Coupon Discount", "Product Discount", "Sub Total", "Net total"]);
+        const rows = []
+        rows.push(["Date", "Name", "Email", "Address", "Product Details", "Payment Method", "Coupon Discount", "Product Discount", "Sub Total", "Net total"]);
 
         // overall data report
         orders.forEach((order) => {
-            workSheet.addRow([
+            rows.push([
                 order.date,
                 order.name,
                 order.email,
@@ -130,19 +126,18 @@ const downloadReport = async (req, res) => {
         })
 
         // table datas
-        workSheet.addRow([])
-        workSheet.addRow(["Overal Sale Count", saleCount])
-        workSheet.addRow(["Overall Order Amount", totalSale])
-        workSheet.addRow(["Product Discount", overallDiscount])
-        workSheet.addRow(["Coupon Discount", couponDiscount])
+        rows.push([])
+        rows.push(["Overal Sale Count", saleCount])
+        rows.push(["Overall Order Amount", totalSale])
+        rows.push(["Product Discount", overallDiscount])
+        rows.push(["Coupon Discount", couponDiscount])
 
         // set a header response to trigger a file to download
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         res.setHeader("Content-Disposition", "attachment; filename=Sales_Report.xlsx")
 
         //sent the work book to download
-        await workBook.xlsx.write(res);
-        res.end;
+        res.end(await writeExcelFile(rows,{sheet:'Sales Report'}).toBuffer())
     } catch (error) {
         console.error("Error in Generating the Sale Report..", error);
         res.status(STATUS_CODE.INTERNAL_SERVER_ERROR).send(MESSAGES.ERROR_GENERATING_REPORT)

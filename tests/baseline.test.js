@@ -533,10 +533,11 @@ test('FrameFury Express baseline', async t => {
       subTotal: 800, netTotal: 800 }
     const data = { orders: [row], saleCount: 1, totalSale: 800, overallDiscount: 100, couponDiscount: 0 }
     const xlsx = await staff('/admin/downloadReport', data)
-    const workbook = new (require('exceljs').Workbook)()
-    await workbook.xlsx.load(xlsx)
-    assert.equal(workbook.worksheets[0].getCell('E2').value, 'Amber Road')
-    assert.equal(workbook.worksheets[0].getCell('J2').value, 800)
+    const files = require('fflate').unzipSync(xlsx)
+    const sheet = Buffer.from(files['xl/worksheets/sheet1.xml']).toString()
+    assert.ok(sheet.includes('r="J2"><v>800</v>'))
+    const index = +sheet.split('r="E2" t="s"><v>')[1].split('<')[0]
+    assert.ok(Buffer.from(files['xl/sharedStrings.xml']).toString().split('<si>')[index+1].includes('Amber Road'))
     const pdf = await staff('/admin/saleReportDownloadPDF', { ...data, productDiscount: 100,
       orders: [{ ...row, ...address, userName: row.name, userEmail: row.email,
         items: [{ productName: row.productDetails, quantity: 1, price: 800 }] }] })
