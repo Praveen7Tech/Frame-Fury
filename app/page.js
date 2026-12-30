@@ -1,3 +1,4 @@
+import Checkout from './Checkout'
 import Cart from './Cart'
 import Auth from './Auth'
 import Detail from './Detail'
@@ -24,6 +25,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["checkout","order-success","order-failure"].includes(page.view))return <Checkout page={page}/>
   if (["cart","wishList"].includes(page.view))return <Cart page={page}/>
   if (["login","signup","verify-otp","forget-pass-emailVerify","forgotPass-otpVerify","reset-password","change-password","verify-pass-otp","new-password","admin-login"].includes(page.view))return <Auth view={page.view} csrf={page.csrf} message={page.data.message}/>
   if (["product-details"].includes(page.view))return <Detail data={page.data}/>

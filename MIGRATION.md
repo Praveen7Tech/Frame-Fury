@@ -364,3 +364,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] U08 Migrate framed artwork detail zoom and related prints · production build passed, 23 Node tests passed including parent.
 - [x] U10 U12 U13 U14 Move sign in registration and password forms to React · production build passed, 23 Node tests passed including parent.
 - [x] U17 C01 C02 Migrate cart and wishlist controls · production build passed, 23 Node tests passed including parent.
+- [x] C03 through C08 Migrate delivery coupons and verified checkout · production build passed, 23 Node tests passed including parent.
