@@ -11,6 +11,18 @@ function safeData(data){
 }
 
 function install(app){
+  const origin = new URL(process.env.SITE_URL || 'http://localhost:'+process.env.PORT).origin
+  const Product = require('../models/productSchema')
+  const Category = require('../models/categorySchema')
+  app.get('/robots.txt',(req,res)=>res.type('text').send('User-agent: *\nDisallow: /admin\nSitemap: '+origin+'/sitemap.xml\n'))
+  app.get('/sitemap.xml', async (req,res)=>{
+    const categories = await Category.distinct('_id',{isListed:true})
+    const ids = await Product.distinct('_id',{isBlocked:false,category:{$in:categories}})
+    const paths = ['/', ...ids.map(id=>'/productDetails?id='+id)]
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>'+
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+      paths.map(path=>'<url><loc>'+origin+path+'</loc></url>').join('')+'</urlset>')
+  })
   app.use((req,res,nextRoute)=>{
     if(req.path.startsWith('/_next/')) return prepare().then(()=>frontend.getRequestHandler()(req,res)).catch(nextRoute)
     nextRoute()
@@ -19,7 +31,7 @@ function install(app){
     res.page = async (view,data={})=>{
       try{
         if(view==='shopping-page') data.wishList=(await require('../models/wishListSchema').findOne({userId:req.user._id}))?.products.map(x=>String(x.productId))||[]
-        const page = {view, path:req.originalUrl.split('?')[0], query:{...req.query}, admin:req.originalUrl.startsWith('/admin'),
+        const page = {view, origin, path:req.originalUrl.split('?')[0], query:{...req.query}, admin:req.originalUrl.startsWith('/admin'),
           customer:req.session.user?.name, cartCount:req.session.cartCount || 0,
           wishListCount:req.session.wishListCount || 0, data:safeData(data)}
         if(req.get('accept')?.includes('application/json')) return res.json(page)

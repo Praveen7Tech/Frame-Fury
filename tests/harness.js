@@ -63,7 +63,7 @@ async function start(t) {
   const port = await freePort()
   const uri = 'mongodb://' + host + ':' + port + '/framefury_baseline'
   Object.assign(process.env, {
-    NODE_ENV:'test', FRAME_DEV:'0', FRAME_BUILD_DIR:root, PORT: '0', MONGODB_URI: uri, SESSION_SECRET: randomUUID(),
+    NODE_ENV:'test', SITE_URL:'http://localhost:0', FRAME_DEV:'0', FRAME_BUILD_DIR:root, PORT: '0', MONGODB_URI: uri, SESSION_SECRET: randomUUID(),
     NODEMAILER_EMAIL: 'sink@example.invalid', NODEMAILER_PASSWORD: 'unused',
     GOOGLE_CLIEND_ID: 'test-client', GOOGLE_CLIEND_SECRET: 'unused',
     GOOGLE_AUTH_CALLBACK_URL: '/auth/google/callback',

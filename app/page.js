@@ -19,9 +19,12 @@ function current(){return globalThis.frameFuryPages?.getStore()}
 export function generateMetadata(){
   const page=current()
   if(!page)return {}
-  const name=page.data.product?.productName || page.view.replaceAll('-',' ')
+  const product = page.data.product
+  const canonical=page.view==='home' ? page.origin+'/' : page.view==='product-details' && product ? page.origin+'/productDetails?id='+product._id : undefined
+  const name=product?.productName || (page.view==='home'?'Framed supercar and hypercar art':page.view.replaceAll('-',' '))
   return {title: name.charAt(0).toUpperCase()+name.slice(1)+' | FrameFury',
-    description:page.data.product?.description?.slice(0,160),
+    description:product?.description?.slice(0,160) || 'Explore framed supercar and hypercar photography at FrameFury.',
+    alternates:canonical ? {canonical} : undefined,
     robots:{index:['home','product-details'].includes(page.view),follow:!page.admin}}
 }
 function Info({view}){
