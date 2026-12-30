@@ -63,7 +63,10 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
         page.on('response', (res) => {
           if (res.status() >= 400) faults.push(res.status() + ' ' + new URL(res.url()).pathname)
         })
-        page.on('dialog', (dialog) => { faults.push('Unexpected browser dialog'); return dialog.dismiss() })
+        page.on('dialog', (dialog) => {
+          faults.push('Unexpected browser dialog')
+          return dialog.dismiss()
+        })
         const button = (name) => page.getByRole('button', { name, exact: true })
         const link = (name) => page.getByRole('link', { name, exact: true })
         const fill = async (fields) => {
@@ -97,7 +100,7 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
             await page.locator('.car').evaluate((el) => getComputedStyle(el).animationName),
             'none',
           )
-          await expect(page.getByRole('heading',{name:'Featured prints'})).toBeVisible()
+          await expect(page.getByRole('heading', { name: 'Featured prints' })).toBeVisible()
           await page.goto('/signup')
           await fill({ name: 'Test Driver', email, phone: '9000000001', password, cPassword: password })
           await button('Create account').click()

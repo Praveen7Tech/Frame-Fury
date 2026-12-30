@@ -1,7 +1,8 @@
 const next = require('next')
 const { randomBytes } = require('node:crypto')
 const { AsyncLocalStorage } = require('node:async_hooks')
-const store = (globalThis.frameFuryPages = new AsyncLocalStorage())
+// One store shared across the Express and Next module graphs. Each request gets its own value.
+const store = (globalThis.frameFuryPages ??= new AsyncLocalStorage())
 const frontend = next({
   dev: process.env.FRAME_DEV === '1',
   dir: process.env.FRAME_BUILD_DIR || process.cwd(),
@@ -55,6 +56,12 @@ function install(app) {
         .catch(nextRoute)
     nextRoute()
   })
+  app.use('/api/pages', (req, res, next) => {
+    if (req.path.startsWith('/auth/')) return res.sendStatus(404)
+    if (req.method !== 'GET') return res.sendStatus(405)
+    req.headers.accept = 'application/json'
+    next()
+  })
   app.use((req, res, nextRoute) => {
     res.page = async (view, data = {}) => {
       try {
@@ -66,9 +73,9 @@ function install(app) {
         const page = {
           view,
           origin,
-          path: req.originalUrl.split('?')[0],
-          query: { ...req.query },
-          admin: req.originalUrl.startsWith('/admin'),
+          path: req.originalUrl.split('?')[0].replace(/^\/api\/pages/, '') || '/',
+          query: Object.fromEntries(Object.entries(req.query).filter(([key]) => key !== '_rsc')),
+          admin: /^\/(?:api\/pages\/)?admin(?:\/|$)/.test(req.originalUrl.split('?')[0]),
           customer: req.session.user?.name,
           cartCount: req.session.cartCount || 0,
           wishListCount: req.session.wishListCount || 0,
@@ -77,19 +84,17 @@ function install(app) {
         if (req.get('accept')?.includes('application/json')) return res.json(page)
         page.csrf = req.session.csrf ||= randomBytes(32).toString('hex')
         await prepare()
-        // Express has already authorized and read this request, including POST-rendered steps.
-        req.method = 'GET'
-        req.url = '/'
-        for (const key of [
-          'rsc',
-          'next-router-state-tree',
-          'next-router-prefetch',
-          'next-url',
-          'next-action',
-          'x-middleware-subrequest',
-        ])
-          delete req.headers[key]
-        await store.run(page, () => frontend.render(req, res, '/', {}))
+        // Keep the actual route and RSC navigation headers intact. Express has already
+        // processed any HTML form POST and authorized the resulting page.
+        if (req.method === 'POST') req.method = 'GET'
+        const route = req.route?.path
+        const path = route
+          ? req.baseUrl + route.replace(':orderId', () => encodeURIComponent(req.params.orderId))
+          : '/pageNotFound'
+        req.url =
+          (path.replace(/\/$/, '') || '/') +
+          (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '')
+        await store.run(page, () => frontend.getRequestHandler()(req, res))
       } catch (err) {
         nextRoute(err)
       }

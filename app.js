@@ -45,6 +45,8 @@ app.use(express.static(path.join(__dirname, 'public')))
 
 const pages = require('./services/pages')
 pages.install(app)
+app.use('/api/pages/admin', adminRouter)
+app.use('/api/pages', userRoter)
 app.use('/', userRoter)
 app.use('/admin', adminRouter)
 

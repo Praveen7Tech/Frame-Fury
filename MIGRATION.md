@@ -418,3 +418,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] S13 Limit error logging and verify keyboard navigation reduced motion and tablet checkout · production build passed, 25 Node tests passed including parent. Playwright passed at 390, 820 and 1440 px.
 - [x] Format React pages services and regression suites for maintenance · production build passed, 25 Node tests passed including parent.
 - [x] P01 Capture navigation and reject unexpected browser dialogs | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
+- [x] P02 Route storefront and admin through native Next pages and expose guarded JSON reads | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.

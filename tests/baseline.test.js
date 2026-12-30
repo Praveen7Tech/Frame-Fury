@@ -256,6 +256,8 @@ test('FrameFury Express baseline', async (t) => {
     assert.ok((await guest('/robots.txt')).includes('Sitemap: http://localhost:0/sitemap.xml'))
     const payload = await guest('/', undefined, 200, { accept: 'application/json' })
     assert.equal(payload.view, 'home')
+    assert.equal((await guest('/api/pages/')).view,'home')
+    await guest('/api/pages/cart',undefined,401)
     assert.ok(!JSON.stringify(payload).includes('Blocked Art'))
     assert.match(details, /Other Print/)
     for (const p of [blocked, unlisted]) await guest('/productDetails?id=' + p.id, undefined, '/')
