@@ -1,3 +1,4 @@
+import Coupons from './Coupons'
 import Products from './Products'
 import Categories from './Categories'
 import Management from './Management'
@@ -30,6 +31,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["couponPage"].includes(page.view))return <Coupons page={page}/>
   if (["products","product-add","edit-product"].includes(page.view))return <Products page={page}/>
   if (["category","edit-category"].includes(page.view))return <Categories page={page}/>
   if (["customers","orderList","referal-page"].includes(page.view))return <Management page={page}/>
