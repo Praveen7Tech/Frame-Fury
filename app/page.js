@@ -1,3 +1,4 @@
+import Reports from './Reports'
 import Dashboard from './Dashboard'
 import Coupons from './Coupons'
 import Products from './Products'
@@ -32,6 +33,7 @@ function Info({view}){
   return <Missing/>
 }
 function Screen({page}){
+  if (["dashboard"].includes(page.view))return <Reports page={page}/>
   if (["adminDashboard"].includes(page.view))return <Dashboard page={page}/>
   if (["couponPage"].includes(page.view))return <Coupons page={page}/>
   if (["products","product-add","edit-product"].includes(page.view))return <Products page={page}/>

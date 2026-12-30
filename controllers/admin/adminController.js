@@ -143,38 +143,9 @@ const dashBoard = async (req, res) => {
     }
 }
 
-const loadDashboard = async (req, res) => {
-    try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = 10;
-        const skip = (page - 1) * limit
-
-        const orders = await Order.find().sort({ createdAt: -1 })
-        const order = await Order.find().sort({ createdAt: -1 }).populate("userId", "name email").skip(skip).limit(limit).exec();
-
-        const totalSale = orders.reduce((sum, order) => sum + order.total, 0)
-        const saleCount = await Order.countDocuments()
-        const couponDiscount = orders.reduce((sum, order) => sum + order.couponDiscount, 0)
-        const overallDiscount = orders.reduce((sum, order) => sum + order.productOfferTotal, 0)
-
-        const totalOrder = await Order.countDocuments()
-        const totalPages = totalOrder / limit
-
-        console.log("sale", order);
-
-        res.page("dashboard", {
-            order,
-            totalSale,
-            saleCount,
-            couponDiscount,
-            overallDiscount,
-            totalPages: totalPages,
-            currentPage: page
-        })
-    } catch (error) {
-        console.error("Error in loading dashboard", error);
-        res.redirect("/admin/pageError")
-    }
+const loadDashboard = async (req,res)=>{
+    const data = await require('../../services/reports').sales(req.query)
+    res.page('dashboard',data)
 }
 
 const logout = async (req, res) => {

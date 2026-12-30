@@ -528,19 +528,16 @@ test('FrameFury Express baseline', async t => {
   })
 
   await t.test('A12 • parse workbook and check PDF stream framing', async () => {
-    const row = { date: '2026-01-01', name: 'Alex', email: buyer.email, address: 'Kochi',
-      productDetails: 'Amber Road', paymentMethod: 'COD', couponDiscount: 0, productDiscount: 100,
-      subTotal: 800, netTotal: 800 }
-    const data = { orders: [row], saleCount: 1, totalSale: 800, overallDiscount: 100, couponDiscount: 0 }
+    await shop('/addToCart',line)
+    await shop('/placeOrder',order)
+    const data={filterType:'all'}
     const xlsx = await staff('/admin/downloadReport', data)
     const files = require('fflate').unzipSync(xlsx)
     const sheet = Buffer.from(files['xl/worksheets/sheet1.xml']).toString()
     assert.ok(sheet.includes('r="J2"><v>800</v>'))
     const index = +sheet.split('r="E2" t="s"><v>')[1].split('<')[0]
     assert.ok(Buffer.from(files['xl/sharedStrings.xml']).toString().split('<si>')[index+1].includes('Amber Road'))
-    const pdf = await staff('/admin/saleReportDownloadPDF', { ...data, productDiscount: 100,
-      orders: [{ ...row, ...address, userName: row.name, userEmail: row.email,
-        items: [{ productName: row.productDetails, quantity: 1, price: 800 }] }] })
+    const pdf = await staff('/admin/saleReportDownloadPDF',data)
     assert.equal(pdf.subarray(0,5).toString(), '%PDF-')
     assert.ok(pdf.toString('latin1').trimEnd().endsWith('%%EOF'))
   })
