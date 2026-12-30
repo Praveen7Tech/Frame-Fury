@@ -1,3 +1,4 @@
+import unitPrice from '../services/price'
 import Image from 'next/image'
 import {Hero,Buy} from './actions'
 import {ArrowUpRight} from 'lucide-react'
@@ -5,7 +6,7 @@ export const file = name => '/uploads/re-image/'+encodeURIComponent(name)
 export const money = n => '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})
 export function Price({product:p}){
  const discount=Math.max(p.category?.categoryOffer||0,p.offer||0)
- const price=Math.floor(p.salePrice*(100-discount)/100)
+ const price=unitPrice(p)
  const previous=discount?p.salePrice:p.regularPrice
  return <div className="flex gap-2 flex-wrap items-center"><strong>{money(price)}</strong>{previous>price&&<><del className="text-metal text-sm">{money(previous)}</del><small className="text-race">{Math.round((1-price/previous)*100)}% off</small></>}</div>
 }

@@ -3,10 +3,7 @@ const Coupon = require('../models/coupenSchema')
 const Address = require('../models/addressSchema')
 const {check} = require('./payment')
 
-function price(product) {
-  const percent = Math.max(product.offer || 0, product.category?.categoryOffer || 0)
-  return Math.floor(product.salePrice * (100 - percent) / 100)
-}
+const price = require('./price')
 async function lines(userId, session = null) {
   const cart = await Cart.findOne({userId}).session(session).populate({
     path:'items.productId', populate:{path:'category'}
