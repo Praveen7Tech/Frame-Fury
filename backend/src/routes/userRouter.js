@@ -81,6 +81,9 @@ router.get("/productDetails", productController.productDetails)
 
 // Profile management
 router.get("/userProfile", userAuth, profileController.profile);
+router.get("/userProfile/orders", userAuth, profileController.orders);
+router.get("/userProfile/addresses", userAuth, profileController.addresses);
+router.get("/userProfile/referrals", userAuth, profileController.referrals);
 router.post("/profileUpdate", userAuth, profileController.profileUpdate)
 
 

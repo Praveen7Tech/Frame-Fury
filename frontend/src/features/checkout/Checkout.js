@@ -11,7 +11,7 @@ export default function Checkout({ page: { view, data } }) {
       <>
         <p className="kicker">{data.orderId}</p>
         <h1 className="mb-8">{view === 'order-success' ? 'Order confirmed' : 'Payment failed'}</h1>
-        <Link prefetch={false} className="btn" href="/userProfile#orders">
+        <Link prefetch={false} className="btn" href="/userProfile/orders">
           View orders
         </Link>{' '}
         <Link prefetch={false} className="outlineBtn" href="/">

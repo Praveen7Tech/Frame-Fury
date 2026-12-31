@@ -91,7 +91,7 @@ export default function Shell({ page, children }) {
                       <Link prefetch={false} href="/userProfile">
                         {customer}
                       </Link>
-                      <Link prefetch={false} href="/userProfile#orders">
+                      <Link prefetch={false} href="/userProfile/orders">
                         Orders
                       </Link>
                       <Exit page={page} />

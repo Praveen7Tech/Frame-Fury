@@ -40,7 +40,7 @@ export default function Order({ page }) {
     options = orderStatuses?.[o.orderStatus] || []
   return (
     <>
-      <Link prefetch={false} href={page.admin ? '/admin/orderList' : '/userProfile#orders'}>
+      <Link prefetch={false} href={page.admin ? '/admin/orderList' : '/userProfile/orders'}>
         ← Orders
       </Link>
       <article id="invoice" className="panel my-6">

@@ -534,3 +534,60 @@ footer {
 .danger:hover {
   background: #911932;
 }
+
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  max-width: 1180px;
+  margin: 0 auto 4rem;
+}
+.account-layout aside {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: 14px;
+}
+.account-layout nav[aria-label='Account sections'] {
+  display: grid;
+  gap: 0.25rem;
+}
+.account-layout aside a {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border-radius: 0.55rem;
+  align-items: center;
+  font-weight: 600;
+}
+.account-layout aside a:hover {
+  background: #f3f6fc;
+}
+.account-layout aside a[aria-current] {
+  color: var(--color-race);
+  background: #eaf0ff;
+}
+.account-layout .heading h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+.account-layout .panel {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-layout aside {
+    padding: 0.65rem;
+  }
+  .account-layout nav[aria-label='Account sections'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .account-layout aside a {
+    font-size: 0.86rem;
+    gap: 0.35rem;
+    padding: 0.6rem;
+  }
+}

@@ -7,41 +7,31 @@ const MESSAGES = require("../../constants/messages");
 const nodemailer = require('../../services/mail');
 
 const bcrypt = require("bcrypt");
-const session = require("express-session")
-
-
-
-const profile = async (req, res) => {
-    try {
-        const userId = req.session.user
-        const page = parseInt(req.query.page) || 1;
-        const limit = 5;
-        const skip = (page - 1) * limit
-
-        const userData = await User.findById(userId)
-        const addressData = await Address.findOne({ userId: userId })
-
-        const orderData = await Order.find({ userId: userId }).sort({ createdAt: -1 }).skip(skip).limit(limit).exec()
-        const totalOrders = await Order.countDocuments({ userId: userId })
-        const totaLPages = Math.ceil(totalOrders / limit)
-
-
-
-        res.page("profile", {
-            user: userId,
-            userData,
-            userAddress: addressData,
-            orders: orderData,
-            totalPages: totaLPages,
-            currentPage: page
-        })
-    } catch (error) {
-        console.error("Error in fetching user profile");
-        res.redirect("/pageNotFound")
-    }
+const profile = (req,res) => {
+    const {name,email,phone} = req.user
+    return res.page('profile',{userData:{name,email,phone}})
 }
 
+const referrals = (req,res) => {
+    const {name,referralPoint,referralCode} = req.user
+    return res.page('referrals',{userData:{name,referralPoint,referralCode}})
+}
 
+const addresses = async (req,res) => {
+    const userAddress = await Address.findOne({userId:req.user._id}).select('address').lean()
+    return res.page('addresses',{userAddress})
+}
+
+const orders = async (req,res) => {
+    const filter = {userId:req.user._id}
+    const limit = 5
+    const totalPages = Math.ceil(await Order.countDocuments(filter)/limit)
+    const currentPage = Math.max(1,Math.min(parseInt(req.query.page,10)||1,totalPages))
+    const orders = await Order.find(filter)
+        .select('orderId createdAt orderStatus paymentStatus total')
+        .sort({createdAt:-1,_id:-1}).skip((currentPage-1)*limit).limit(limit).lean()
+    return res.page('orders',{orders,currentPage,totalPages})
+}
 
 async function sendVerificationEmail(email, otp) {
     try {
@@ -312,7 +302,7 @@ const addAddress = async (req, res) => {
         if (redirectTo === 'checkout') {
             return res.redirect('/checkout');
         } else {
-            return res.redirect('/userProfile');
+            return res.redirect('/userProfile/addresses');
         }
     } catch (error) {
         console.error("Error adding address:");
@@ -376,7 +366,7 @@ const updateAddress = async (req, res) => {
             }
         )
 
-        res.redirect("/userProfile")
+        res.redirect("/userProfile/addresses")
     } catch (error) {
         console.error(("Error in updating Address", error));
         res.redirect("/pageNotFound")
@@ -438,6 +428,9 @@ const contactPage = async (req, res) => {
 
 module.exports = {
     profile,
+    orders,
+    addresses,
+    referrals,
     changePassword,
     changePasswordVerify,
     verifyPassOtp,

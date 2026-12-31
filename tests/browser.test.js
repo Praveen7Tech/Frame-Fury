@@ -179,6 +179,30 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
           await link('View orders').click()
           await expect(page.locator('#orders')).toBeVisible()
           await proof('history')
+          const sections = page.getByRole('navigation', { name: 'Account sections' })
+          for (const [label, route] of [
+            ['User details', '/userProfile'],
+            ['Addresses', '/userProfile/addresses'],
+            ['Wallet', '/wallet'],
+            ['Referrals', '/userProfile/referrals'],
+            ['Orders', '/userProfile/orders'],
+          ]) {
+            await sections.getByRole('link', { name: label, exact: true }).click()
+            await page.waitForURL(origin + route)
+            await expect(sections.getByRole('link', { name: label, exact: true })).toHaveAttribute(
+              'aria-current',
+              'page',
+            )
+            if (label === 'User details')
+              await expect(page.locator('input[type=email]')).toHaveValue(email)
+            if (label === 'Addresses') await expect(link('Edit address')).toBeVisible()
+            if (label === 'Wallet') await expect(button('Add funds with Razorpay')).toBeVisible()
+            if (label === 'Referrals') {
+              await button('Generate referral code').click()
+              await expect(button('Copy')).toBeVisible()
+            }
+            await proof('account-' + label.replace(' ', '-'))
+          }
           await link('View order').click()
           const [download] = await Promise.all([
             page.waitForEvent('download'),

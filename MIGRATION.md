@@ -11,6 +11,8 @@ Started from main at `3fe2e5a`. Only the current implementation lives in the wor
 
 The clean copy of W3 passed npm ci, production build, 25 Node checks, Chrome journeys at 390, 820 and 1440 pixels, and npm audit with zero known vulnerabilities. npm blocked install scripts for bcrypt and core-js. Authentication passed on this Windows host. W4 changed startup only and added one passing Node test. [Verification log](docs/verification.txt) and [screenshots](docs/proof) use isolated fixtures. The separate local-copy smoke check covered the homepage, product image, login screens and guest cart redirect. Live Google, SMTP and Razorpay transactions remain unverified.
 
+The current homepage uses the three original banner WebPs in EJS order. About and its API were removed. The account pages are /userProfile, /userProfile/orders, /userProfile/addresses, /wallet and /userProfile/referrals. See [account verification](docs/account-verification.txt) and [screen captures](docs/proof).
+
 Use [the runbook](README.md) for current commands. Earlier reports below describe historical revisions, including their paths, screenshots and startup instructions.
 
 ## Historical native App Router and white gallery update
@@ -464,3 +466,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] W3 Group routes by audience and isolate UI features, state and data access | Build, Node and Chrome tests passed.
 - [x] W4 Startup synchronization | 26 Node checks passed. Chrome returned 200 for home, a product with loaded artwork, login and admin login. Guest cart redirected to login.
 - [x] Restore original carousel banners and retire About and unused EJS assets | Production build, Node tests and Chrome journeys at 390, 820 and 1440 passed.
+- [x] Separate account details orders addresses wallet and referrals | Production build, Node tests and Chrome journeys at 390, 820 and 1440 passed.

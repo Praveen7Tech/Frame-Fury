@@ -1,0 +1,128 @@
+npm notice run framefury@1.0.0 build
+npm notice run npm run build --workspace frontend
+npm notice run @framefury/frontend@1.0.0 build
+npm notice run next build --webpack
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config.js took 105ms
+- Experiments (use with caution):
+  · cpus: 2
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 20.9s
+  Running TypeScript ...
+  Finished TypeScript in 46ms ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/2) ...
+✓ Generating static pages using 2 workers (2/2) in 2.4s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /addAddress
+├ ƒ /admin
+├ ƒ /admin/addProducts
+├ ƒ /admin/category
+├ ƒ /admin/coupon
+├ ƒ /admin/editCategory
+├ ƒ /admin/editProduct
+├ ƒ /admin/login
+├ ƒ /admin/orderEdit/[orderId]
+├ ƒ /admin/orderList
+├ ƒ /admin/orderView/[orderId]
+├ ƒ /admin/pageError
+├ ƒ /admin/products
+├ ƒ /admin/Referals
+├ ƒ /admin/saleReport
+├ ƒ /admin/users
+├ ƒ /cart
+├ ƒ /changePassword
+├ ƒ /checkOut
+├ ƒ /contactPage
+├ ƒ /editAddress
+├ ƒ /filter
+├ ƒ /filterByName
+├ ƒ /filterPrice
+├ ƒ /forgot-password
+├ ƒ /forgotPassword
+├ ƒ /login
+├ ƒ /oderFailure
+├ ƒ /orderDetails/[orderId]
+├ ƒ /orderSuccess
+├ ƒ /pageNotFound
+├ ƒ /productDetails
+├ ƒ /reset-password
+├ ƒ /search
+├ ƒ /shoppingPage
+├ ƒ /signup
+├ ƒ /updatePassword
+├ ƒ /uploads/re-image/[...file]
+├ ƒ /userProfile
+├ ƒ /userProfile/addresses
+├ ƒ /userProfile/orders
+├ ƒ /userProfile/referrals
+├ ƒ /verify-pass-otp
+├ ƒ /wallet
+└ ƒ /Wishlist
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+npm notice run framefury@1.0.0 test
+npm notice run node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js
+▶ FrameFury Express baseline
+  ✔ S2 isolate orders, address book, cart and payment retries by buyer (1179.3804ms)
+  ✔ U01 U12 A01 • guest guards, returnTo, blocked sessions and logout (1679.632ms)
+  ✔ U10 U11 • registration, referral, OTP resend, hash and wallet creation (1859.5208ms)
+  ✔ U13 • Google callback, returning user and local conflict (stubbed provider) (1113.318ms)
+  ✔ U14 • recovery and authenticated password change with captured email (1796.254ms)
+  ✔ U01 U02 U03 U08 • public rendering, visibility, related items and errors (1523.4666ms)
+  ✔ U04–07 U09 • listing pages, effective price, collation and scoped search (1459.5238ms)
+  ✔ U15 U16 • profile and embedded address mutations (908.702ms)
+  ✔ U17 C01–02 • wishlist, badges, cart reservation, limits and restoration (1453.1886ms)
+  ✔ C03–05 C10–11 • COD, coupon, delivery, order history and cancellation (1364.6559ms)
+  ✔ C04–05 • COD rejects 15000 without consuming coupon, accepts 14999 (771.3476ms)
+  ✔ C08–09 C11 • wallet credit, insufficient funds, debit and refund (1119.0047ms)
+  ✔ C06 • Razorpay SDK request, signed capture and cart clear (stubbed network) (652.1228ms)
+  ✔ C06–07 • dismissed checkout and retry update one order (stubbed network) (984.3035ms)
+  ✔ C06 • uncaptured gateway status persists Failed (stubbed network) (648.4905ms)
+  ✔ A03–05 A10 • customer search, referrals, category listing and offers (1505.4123ms)
+  ✔ A05–07 • multipart product create, resize, edit, visibility and image removal (1330.5004ms)
+  ✔ A09 C04 • coupon admin validation, edit, expiry, consumption and deletion (1068.9147ms)
+  ✔ A08 C11–12 • shipping, cancellation rejection, delivery and return window (1300.4139ms)
+  ✔ A02 A11 • dashboard quantities, sales totals and date filters (759.2035ms)
+  ✔ A12 • parse workbook and check PDF stream framing (798.9697ms)
+✔ FrameFury Express baseline (42617.9217ms)
+✔ S1 OTP expiry, purpose, attempts and one-time consumption (5.5588ms)
+✔ The best offer applies once, whether on the print or its category (3.7653ms)
+✔ The unit price rounds down before multiplication and accepts missing offers (0.4613ms)
+✔ Launcher waits for the API and keeps database and payment secrets out of Next (14.5471ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44777.8455
+
+npm notice run framefury@1.0.0 test:e2e
+npm notice run node --test --test-reporter=spec tests/browser.test.js
+▶ Production App Router browser journeys
+  ✔ Signup to confirmation and administration at 1440 (26511.7301ms)
+  ✔ Signup to confirmation and administration at 820 (13815.1884ms)
+  ✔ Signup to confirmation and administration at 390 (14522.5049ms)
+✔ Production App Router browser journeys (75183.9043ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78654.7072

@@ -1,6 +1,4 @@
-const Order = require("../../models/orderSchema")
 const Wallet = require("../../models/walletSchema")
-const User = require("../../models/userSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
 
@@ -17,7 +15,7 @@ const walletPage = async (req, res) => {
             wallet.refundHistory.sort((a, b) => new Date(b.date) - new Date(a.date))
         }
 
-        const userData = await User.findById(userId)
+        const userData = {referralPoint:req.user.referralPoint}
 
         res.page("wallet", { user, wallet, userData })
     } catch (error) {

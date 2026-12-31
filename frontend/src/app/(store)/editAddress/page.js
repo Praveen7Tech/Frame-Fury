@@ -1,4 +1,4 @@
-import Profile from '@/features/account/Profile'
+import AddressForm from '@/features/account/AddressForm'
 import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/editAddress', props)
 export async function generateMetadata(props) {
@@ -9,7 +9,7 @@ export default async function Page(props) {
   const page = await load(props)
   return (
     <Screen page={page}>
-      <Profile page={page} />
+      <AddressForm page={page} />
     </Screen>
   )
 }

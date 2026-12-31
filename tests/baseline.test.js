@@ -308,13 +308,20 @@ test('FrameFury Express baseline', async (t) => {
   await t.test('U15 U16 • profile and embedded address mutations', async () => {
     await shop('/profileUpdate', { name: 'Updated Alex', phone: address.altPhone }, '/userProfile')
     assert.match(await shop('/userProfile'), /Updated Alex/)
+    for (const segment of ['orders', 'addresses', 'referrals']) {
+      await browser()('/api/pages/userProfile/' + segment, undefined, 401)
+      const response = await shop('/api/pages/userProfile/' + segment)
+      assert.equal(response.view, segment)
+      assert.equal('orders' in response.data, segment === 'orders')
+      assert.equal('userAddress' in response.data, segment === 'addresses')
+    }
     await shop('/addAddress', { ...address, city: 'Delhi', redirectTo: 'checkout' }, '/checkout', form)
     const book = await Address.findOne({ userId: user.id })
     assert.equal(book.address.length, 2)
     const suffix = '?id=' + book.address[1].id
     assert.match(await shop('/editAddress' + suffix), /Delhi/)
-    await shop('/editAddress' + suffix, { ...address, city: 'Mumbai' }, '/userProfile', form)
-    assert.match(await shop('/userProfile'), /Mumbai/)
+    await shop('/editAddress' + suffix, { ...address, city: 'Mumbai' }, '/userProfile/addresses', form)
+    assert.match(await shop('/userProfile/addresses'), /Mumbai/)
     await shop('/deleteAddress' + suffix, undefined, 200, del)
     assert.equal((await Address.findOne({ userId: user.id })).address.length, 1)
   })
@@ -374,7 +381,7 @@ test('FrameFury Express baseline', async (t) => {
     await shop('/verifyCoupon', preview, 400)
     for (const route of [
       '/orderSuccess?orderId=' + result.orderId,
-      '/userProfile',
+      '/userProfile/orders',
       '/orderDetails/' + saved.id,
     ]) {
       assert.ok((await shop(route)).includes(result.orderId), route)
@@ -480,7 +487,7 @@ test('FrameFury Express baseline', async (t) => {
     assert.equal((await cart()).items.length, 0)
     assert.equal((await Coupen.findOne()).UsageLimit, 3)
     await shop('/oderFailure?orderId=' + failed.orderId)
-    assert.match(await shop('/userProfile'), /RePay/)
+    assert.match(await shop('/userProfile/orders'), /RePay/)
     await shop('/placeOrderRazorPay', { id: saved.id })
     await shop(
       '/verifyRazorPayOrder',

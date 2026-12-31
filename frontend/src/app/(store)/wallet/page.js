@@ -1,4 +1,5 @@
-import Profile from '@/features/account/Profile'
+import Account from '@/features/account/Account'
+import Wallet from '@/features/account/Wallet'
 import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/wallet', props)
 export async function generateMetadata(props) {
@@ -9,7 +10,9 @@ export default async function Page(props) {
   const page = await load(props)
   return (
     <Screen page={page}>
-      <Profile page={page} />
+      <Account page={page}>
+        <Wallet page={page} />
+      </Account>
     </Screen>
   )
 }
