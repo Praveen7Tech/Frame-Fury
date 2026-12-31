@@ -9,6 +9,8 @@ Started from main at `3fe2e5a`. Only the current implementation lives in the wor
 3. W3 grouped routes, UI, features, state and request helpers. The upload route streams files from the backend and Chrome tests now include an uncached optimizer request.
 4. W4 fixed the startup race found when the local API took longer than Next to launch. The launcher waits for the Express listening callback. The startup test checks the process order and private environment boundary.
 
+The clean copy of W3 passed npm ci, production build, 25 Node checks, Chrome journeys at 390, 820 and 1440 pixels, and npm audit with zero known vulnerabilities. npm blocked install scripts for bcrypt and core-js. Authentication passed on this Windows host. W4 changed startup only and added one passing Node test. [Verification log](docs/verification.txt) and [screenshots](docs/proof) use isolated fixtures. The separate local-copy smoke check covered the homepage, product image, login screens and guest cart redirect. Live Google, SMTP and Razorpay transactions remain unverified.
+
 Use [the runbook](README.md) for current commands. Earlier reports below describe historical revisions, including their paths, screenshots and startup instructions.
 
 ## Historical native App Router and white gallery update
