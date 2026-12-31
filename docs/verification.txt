@@ -1,0 +1,197 @@
+2026-12-31T06:02:04.197Z
+Node v26.15.1 win32 x64
+
+$ npm --version
+12.2.3
+
+Exit 0
+
+$ npm ci --no-audit --no-fund
+
+added 309 packages in 4m
+
+npm warn install-scripts 2 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   bcrypt@6.0.0 (install: node-gyp-build)
+npm warn install-scripts   core-js@3.52.0 (postinstall: node -e "try{require('./postinstall')}catch(e){}")
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+Exit 0
+
+$ npm run build
+▲ Next.js 16.5.3 (webpack)
+✓ Running next.config.js took 117ms
+- Experiments (use with caution):
+  · cpus: 2
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 50s
+  Running TypeScript ...
+  Finished TypeScript in 19ms ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/2) ...
+✓ Generating static pages using 2 workers (2/2) in 3.6s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /about
+├ ƒ /addAddress
+├ ƒ /admin
+├ ƒ /admin/addProducts
+├ ƒ /admin/category
+├ ƒ /admin/coupon
+├ ƒ /admin/editCategory
+├ ƒ /admin/editProduct
+├ ƒ /admin/login
+├ ƒ /admin/orderEdit/[orderId]
+├ ƒ /admin/orderList
+├ ƒ /admin/orderView/[orderId]
+├ ƒ /admin/pageError
+├ ƒ /admin/products
+├ ƒ /admin/Referals
+├ ƒ /admin/saleReport
+├ ƒ /admin/users
+├ ƒ /cart
+├ ƒ /changePassword
+├ ƒ /checkOut
+├ ƒ /contactPage
+├ ƒ /editAddress
+├ ƒ /filter
+├ ƒ /filterByName
+├ ƒ /filterPrice
+├ ƒ /forgot-password
+├ ƒ /forgotPassword
+├ ƒ /login
+├ ƒ /oderFailure
+├ ƒ /orderDetails/[orderId]
+├ ƒ /orderSuccess
+├ ƒ /pageNotFound
+├ ƒ /productDetails
+├ ƒ /reset-password
+├ ƒ /search
+├ ƒ /shoppingPage
+├ ƒ /signup
+├ ƒ /updatePassword
+├ ƒ /uploads/re-image/[...file]
+├ ƒ /userProfile
+├ ƒ /verify-pass-otp
+├ ƒ /wallet
+└ ƒ /Wishlist
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+npm notice run framefury@1.0.0 build
+npm notice run npm run build --workspace frontend
+npm notice run @framefury/frontend@1.0.0 build
+npm notice run next build --webpack
+Exit 0
+
+$ npm test
+▶ FrameFury Express baseline
+  ✔ S2 isolate orders, address book, cart and payment retries by buyer (1277.7516ms)
+  ✔ U01 U12 A01 • guest guards, returnTo, blocked sessions and logout (577.0094ms)
+  ✔ U10 U11 • registration, referral, OTP resend, hash and wallet creation (1134.4529ms)
+  ✔ U13 • Google callback, returning user and local conflict (stubbed provider) (764.03ms)
+  ✔ U14 • recovery and authenticated password change with captured email (1636.0144ms)
+  ✔ U01 U02 U03 U08 • public rendering, visibility, related items and errors (862.0574ms)
+  ✔ U04–07 U09 • listing pages, effective price, collation and scoped search (1142.8475ms)
+  ✔ U15 U16 • profile and embedded address mutations (547.8149ms)
+  ✔ U17 C01–02 • wishlist, badges, cart reservation, limits and restoration (848.8314ms)
+  ✔ C03–05 C10–11 • COD, coupon, delivery, order history and cancellation (545.5423ms)
+  ✔ C04–05 • COD rejects 15000 without consuming coupon, accepts 14999 (272.1484ms)
+  ✔ C08–09 C11 • wallet credit, insufficient funds, debit and refund (664.7929ms)
+  ✔ C06 • Razorpay SDK request, signed capture and cart clear (stubbed network) (431.5088ms)
+  ✔ C06–07 • dismissed checkout and retry update one order (stubbed network) (920.1427ms)
+  ✔ C06 • uncaptured gateway status persists Failed (stubbed network) (559.1977ms)
+  ✔ A03–05 A10 • customer search, referrals, category listing and offers (1357.5249ms)
+  ✔ A05–07 • multipart product create, resize, edit, visibility and image removal (1180.4664ms)
+  ✔ A09 C04 • coupon admin validation, edit, expiry, consumption and deletion (899.6308ms)
+  ✔ A08 C11–12 • shipping, cancellation rejection, delivery and return window (1316.301ms)
+  ✔ A02 A11 • dashboard quantities, sales totals and date filters (787.1035ms)
+  ✔ A12 • parse workbook and check PDF stream framing (705.8846ms)
+✔ FrameFury Express baseline (54458.1873ms)
+✔ S1 OTP expiry, purpose, attempts and one-time consumption (7.7989ms)
+✔ The best offer applies once, whether on the print or its category (3.2526ms)
+✔ The unit price rounds down before multiplication and accepts missing offers (0.556ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87737.3981
+
+npm notice run framefury@1.0.0 test
+npm notice run node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js
+Exit 0
+
+$ npm run test:e2e
+▶ Production App Router browser journeys
+  ✔ Signup to confirmation and administration at 1440 (20067.2129ms)
+  ✔ Signup to confirmation and administration at 820 (13045.9173ms)
+  ✔ Signup to confirmation and administration at 390 (12585.0046ms)
+✔ Production App Router browser journeys (61981.5677ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68337.2212
+
+npm notice run framefury@1.0.0 test:e2e
+npm notice run node --test --test-reporter=spec tests/browser.test.js
+Exit 0
+
+$ npm audit
+found 0 vulnerabilities
+
+Exit 0
+
+Working tree after launcher synchronization (fe69c82)
+npm notice run framefury@1.0.0 test
+npm notice run node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js
+▶ FrameFury Express baseline
+  ✔ S2 isolate orders, address book, cart and payment retries by buyer (931.1803ms)
+  ✔ U01 U12 A01 • guest guards, returnTo, blocked sessions and logout (777.6967ms)
+  ✔ U10 U11 • registration, referral, OTP resend, hash and wallet creation (1141.0651ms)
+  ✔ U13 • Google callback, returning user and local conflict (stubbed provider) (831.6264ms)
+  ✔ U14 • recovery and authenticated password change with captured email (1722.6346ms)
+  ✔ U01 U02 U03 U08 • public rendering, visibility, related items and errors (897.7609ms)
+  ✔ U04–07 U09 • listing pages, effective price, collation and scoped search (1063.22ms)
+  ✔ U15 U16 • profile and embedded address mutations (553.7169ms)
+  ✔ U17 C01–02 • wishlist, badges, cart reservation, limits and restoration (987.091ms)
+  ✔ C03–05 C10–11 • COD, coupon, delivery, order history and cancellation (1042.6599ms)
+  ✔ C04–05 • COD rejects 15000 without consuming coupon, accepts 14999 (436.6953ms)
+  ✔ C08–09 C11 • wallet credit, insufficient funds, debit and refund (696.8444ms)
+  ✔ C06 • Razorpay SDK request, signed capture and cart clear (stubbed network) (345.864ms)
+  ✔ C06–07 • dismissed checkout and retry update one order (stubbed network) (553.3791ms)
+  ✔ C06 • uncaptured gateway status persists Failed (stubbed network) (322.6784ms)
+  ✔ A03–05 A10 • customer search, referrals, category listing and offers (885.8919ms)
+  ✔ A05–07 • multipart product create, resize, edit, visibility and image removal (846.6636ms)
+  ✔ A09 C04 • coupon admin validation, edit, expiry, consumption and deletion (599.4412ms)
+  ✔ A08 C11–12 • shipping, cancellation rejection, delivery and return window (818.4277ms)
+  ✔ A02 A11 • dashboard quantities, sales totals and date filters (459.4944ms)
+  ✔ A12 • parse workbook and check PDF stream framing (437.9415ms)
+✔ FrameFury Express baseline (33655.1636ms)
+✔ S1 OTP expiry, purpose, attempts and one-time consumption (4.8807ms)
+✔ The best offer applies once, whether on the print or its category (4.8987ms)
+✔ The unit price rounds down before multiplication and accepts missing offers (0.362ms)
+✔ Launcher waits for the API and keeps database and payment secrets out of Next (17.0628ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36237.6556

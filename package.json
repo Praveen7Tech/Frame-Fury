@@ -1,36 +1,24 @@
 {
-  "name": "final",
+  "name": "framefury",
+  "private": true,
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "start": "nodemon app.js"
+  "engines": {
+    "node": ">=26.15.1 <27"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "dependencies": {
-    "axios": "^1.7.9",
-    "bcrypt": "^5.1.1",
-    "chart.js": "^4.4.7",
-    "connect-flash": "^0.1.1",
-    "dotenv": "^16.4.5",
-    "ejs": "^3.1.10",
-    "exceljs": "^4.4.0",
-    "express": "^4.21.1",
-    "express-session": "^1.18.1",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^2.5.2",
-    "mongodb": "^6.11.0",
-    "mongoose": "^8.8.3",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^6.9.16",
-    "nodemon": "^3.1.7",
-    "passport": "^0.7.0",
-    "passport-google-oauth20": "^2.0.0",
-    "pdfkit": "^0.16.0",
-    "razorpay": "^2.9.5",
-    "sharp": "^0.33.5",
-    "uuid": "^11.0.3"
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "start": "node scripts/start.js",
+    "build": "npm run build --workspace frontend",
+    "test": "node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js",
+    "dev": "node scripts/start.js --dev",
+    "test:e2e": "node --test --test-reporter=spec tests/browser.test.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "fflate": "^0.8.4"
   }
 }
