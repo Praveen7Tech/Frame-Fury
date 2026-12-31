@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import unitPrice from '../services/price'
+import unitPrice from '@framefury/pricing'
 import Image from 'next/image'
 import { Hero, Buy } from './actions'
 import { ArrowUpRight } from 'lucide-react'

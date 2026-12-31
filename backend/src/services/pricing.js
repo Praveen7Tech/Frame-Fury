@@ -3,7 +3,7 @@ const Coupon = require('../models/coupenSchema')
 const Address = require('../models/addressSchema')
 const { check } = require('./payment')
 
-const price = require('./price')
+const price = require('@framefury/pricing')
 async function lines(userId, session = null) {
   const cart = await Cart.findOne({ userId })
     .session(session)

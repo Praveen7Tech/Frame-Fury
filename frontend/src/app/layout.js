@@ -2,7 +2,7 @@ import './theme.css'
 import { Toaster } from 'sonner'
 import localFont from 'next/font/local'
 const archivo = localFont({
-  src: '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2',
+  src: '../../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2',
   weight: '100 900',
   variable: '--font-archivo',
   display: 'swap',

@@ -68,7 +68,7 @@ async function start(t) {
     'models',
     'routes',
   ]) {
-    fs.cpSync(path.join(root, file), path.join(tmp, file), { recursive: true })
+    fs.cpSync(path.join(root, "backend/src", file), path.join(tmp, file), { recursive: true })
   }
   fs.mkdirSync(path.join(uploads, 'resized'), { recursive: true })
   fs.mkdirSync(db)
@@ -79,7 +79,7 @@ async function start(t) {
     NODE_ENV: 'test',
     SITE_URL: 'http://localhost:0',
     FRAME_DEV: '0',
-    FRAME_BUILD_DIR: root,
+    FRAME_BUILD_DIR: path.join(root,"frontend"),
     PORT: '0',
     MONGODB_URI: uri,
     SESSION_SECRET: randomUUID(),

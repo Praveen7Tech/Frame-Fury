@@ -692,7 +692,7 @@ test('FrameFury Express baseline', async (t) => {
 })
 
 test('S1 OTP expiry, purpose, attempts and one-time consumption', () => {
-  const codes = require('../helpers/otp')
+  const codes = require('../backend/src/helpers/otp')
   const session = {}
   const issue = () => codes.issue(session, 'reset', buyer.email)
   const expired = issue()

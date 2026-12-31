@@ -444,3 +444,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] P04 Introduce white gallery and cobalt theme admin workspace and loading skeletons | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P05 Replace browser confirmations with Radix dialogs and Sonner notifications | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P06 Synchronize cart and wishlist controls with scoped Zustand state | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
+- [x] W1 Split frontend backend and shared price workspaces | Build, Node and Chrome tests passed.

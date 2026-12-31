@@ -41,8 +41,9 @@ require('./middlewares/security')(app)
 app.use(passport.initialize())
 app.use(passport.session())
 
-app.use(express.static(path.join(__dirname, 'public')))
+app.use(express.static(path.resolve('public')))
 
+app.use(express.static(path.resolve('frontend/public')))
 const pages = require('./services/pages')
 pages.install(app)
 app.use('/api/pages/admin', adminRouter)

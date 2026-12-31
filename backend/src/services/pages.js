@@ -5,7 +5,7 @@ const { AsyncLocalStorage } = require('node:async_hooks')
 const store = (globalThis.frameFuryPages ??= new AsyncLocalStorage())
 const frontend = next({
   dev: process.env.FRAME_DEV === '1',
-  dir: process.env.FRAME_BUILD_DIR || process.cwd(),
+  dir: process.env.FRAME_BUILD_DIR || require('path').resolve('frontend'),
   webpack: true,
 })
 let ready

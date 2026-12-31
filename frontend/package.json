@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "name": "@framefury/frontend",
+  "scripts": {
+    "build": "next build --webpack",
+    "dev": "next dev --webpack",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@radix-ui/react-alert-dialog": "^1.2.8",
+    "@tailwindcss/postcss": "^4.3.5",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.97.0",
+    "next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
+    "zustand": "^5.1.1",
+    "@framefury/pricing": "1.0.0"
+  }
+}

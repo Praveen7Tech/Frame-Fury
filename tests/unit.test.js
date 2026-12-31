@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const price = require('../services/price')
+const price = require('@framefury/pricing')
 
 test('The best offer applies once, whether on the print or its category', () => {
   for (const [offer, categoryOffer] of [
