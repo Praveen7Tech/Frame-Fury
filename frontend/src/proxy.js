@@ -7,7 +7,7 @@ export async function proxy(request) {
   if (
     api ||
     !['GET', 'HEAD'].includes(request.method) ||
-    /^\/(auth\/|uploads\/|robots\.txt$|sitemap\.xml$|admin\/(filterData|filterOrder|filterbyDate)$)/.test(
+    /^\/(auth\/|robots\.txt$|sitemap\.xml$|admin\/(filterData|filterOrder|filterbyDate)$)/.test(
       pathname,
     ) ||
     request.headers.get('accept')?.includes('application/json')
@@ -30,4 +30,4 @@ export async function proxy(request) {
   out.headers.append('set-cookie', session)
   return out
 }
-export const config = { matcher: ['/((?!_next/|assets/|backend/|favicon.ico).*)'] }
+export const config = { matcher: ['/((?!_next/|uploads/|assets/|backend/|favicon.ico).*)'] }

@@ -1,5 +1,5 @@
-import Info from '../../Info'
-import { pageData, Screen, metadata } from '../../route-data'
+import Info from '@/components/storefront/Info'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/pageError', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

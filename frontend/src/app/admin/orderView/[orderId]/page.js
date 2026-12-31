@@ -1,5 +1,5 @@
-import Order from '../../../Order'
-import { pageData, Screen, metadata } from '../../../route-data'
+import Order from '@/components/shared/Order'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/orderView/[orderId]', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

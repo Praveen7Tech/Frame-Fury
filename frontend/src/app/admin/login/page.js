@@ -1,5 +1,5 @@
-import Auth from '../../Auth'
-import { pageData, Screen, metadata } from '../../route-data'
+import Auth from '@/features/account/Auth'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/login', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

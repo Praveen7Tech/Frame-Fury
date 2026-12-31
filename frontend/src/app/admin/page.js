@@ -1,5 +1,5 @@
-import Dashboard from '../Dashboard'
-import { pageData, Screen, metadata } from '../route-data'
+import Dashboard from '@/components/admin/Dashboard'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

@@ -1,4 +1,4 @@
-import './theme.css'
+import '@/styles/theme.css'
 import { Toaster } from 'sonner'
 import localFont from 'next/font/local'
 const archivo = localFont({

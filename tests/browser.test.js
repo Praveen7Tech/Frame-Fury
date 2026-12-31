@@ -35,6 +35,14 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
       quantity: 10,
     })
   }
+  // Use a new width-independent URL so an old optimizer cache cannot hide broken upload routing.
+  const image = await fetch(origin + '/uploads/re-image/' + images[0])
+  assert.equal(image.status, 200)
+  assert.match(image.headers.get('content-type'), /^image\//)
+  const sourceUrl = encodeURIComponent('/uploads/re-image/' + images[0] + '?check=' + Date.now())
+  const optimized = await fetch(origin + '/_next/image?url=' + sourceUrl + '&w=640&q=75')
+  assert.equal(optimized.status, 200)
+  assert.match(optimized.headers.get('content-type'), /^image\//)
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true })
   try {
     for (const width of [1440, 820, 390])

@@ -1,5 +1,5 @@
-import Coupons from '../../Coupons'
-import { pageData, Screen, metadata } from '../../route-data'
+import Coupons from '@/components/admin/Coupons'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/coupon', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

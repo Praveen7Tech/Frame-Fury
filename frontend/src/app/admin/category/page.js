@@ -1,5 +1,5 @@
-import Categories from '../../Categories'
-import { pageData, Screen, metadata } from '../../route-data'
+import Categories from '@/components/admin/Categories'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/category', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

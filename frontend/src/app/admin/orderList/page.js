@@ -1,5 +1,5 @@
-import Management from '../../Management'
-import { pageData, Screen, metadata } from '../../route-data'
+import Management from '@/components/admin/Management'
+import { pageData, Screen, metadata } from '@/lib/route-data'
 const load = (props) => pageData('/admin/orderList', props)
 export async function generateMetadata(props) {
   return metadata(await load(props))

@@ -1,8 +1,18 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-export async function GET(request,{params}) {
- const {file}=await params
- if(file.length!==1||!/^[-\w. ]+\.(png|jpg|jpeg|webp)$/i.test(file[0])) return new Response(null,{status:404})
- const data=await readFile(path.resolve('public/uploads/re-image',file[0])).catch(()=>null)
- return data?new Response(data,{headers:{'content-type':'image/'+path.extname(file[0]).slice(1).replace('jpg','jpeg')}}):new Response(null,{status:404})
+import { apiOrigin } from '@/api-origin'
+// The optimizer makes an internal subrequest that may skip the public proxy.
+export async function GET(request, { params }) {
+  const { file } = await params
+  if (
+    file.length > 2 ||
+    (file.length === 2 && file[0] !== 'resized') ||
+    !/^[^\\/]+\.(png|jpe?g|webp|avif)$/i.test(file.at(-1))
+  )
+    return new Response(null, { status: 404 })
+  const response = await fetch(
+    apiOrigin + '/uploads/re-image/' + file.map(encodeURIComponent).join('/'),
+    { cache: 'no-store', redirect: 'error' },
+  )
+  const type = response.headers.get('content-type') || ''
+  if (!response.ok || !type.startsWith('image/')) return new Response(null, { status: 404 })
+  return new Response(response.body, { headers: { 'Content-Type': type } })
 }
