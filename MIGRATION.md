@@ -1,6 +1,17 @@
 # FrameFury migration report
 
-## Native App Router and white gallery update
+## Current architecture on refactor/frontend-backend-separation
+
+Started from main at `3fe2e5a`. Only the current implementation lives in the working tree. The local Git tag `legacy/ejs-express` points to the original EJS code at `ddc3448`. Inspect it with `git show legacy/ejs-express:app.js`. Use a separate checkout and disposable database for historical comparisons. The tag contains code history, not a data backup.
+
+1. W1 moved application code and dependencies to npm workspaces. The first Chrome run exposed missing optimized images. Adding explicit upload handling restored them.
+2. W2 removed the shared-process Express renderer. Next serves pages, forwards same-origin requests, and reads authorized JSON over HTTP. Express keeps session storage, auth, MongoDB access and payments. No database migration or existing record conversion is required.
+3. W3 grouped routes, UI, features, state and request helpers. The upload route streams files from the backend and Chrome tests now include an uncached optimizer request.
+4. W4 fixed the startup race found when the local API took longer than Next to launch. The launcher waits for the Express listening callback. The startup test checks the process order and private environment boundary.
+
+Use [the runbook](README.md) for current commands. Earlier reports below describe historical revisions, including their paths, screenshots and startup instructions.
+
+## Historical native App Router and white gallery update
 
 Branch `migration/native-app-router` continues from `610d63f`. The application revision for this verification is `39a406e`. Six code and test checkpoints are listed at the bottom of this file. The previous design and its original screenshots remain in Git.
 
@@ -444,6 +455,9 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] P04 Introduce white gallery and cobalt theme admin workspace and loading skeletons | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P05 Replace browser confirmations with Radix dialogs and Sonner notifications | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
 - [x] P06 Synchronize cart and wishlist controls with scoped Zustand state | production build, Node suite and Chrome journeys at 390, 820 and 1440 passed.
+## Workspace checkpoints
+
 - [x] W1 Split frontend backend and shared price workspaces | Build, Node and Chrome tests passed.
 - [x] W2 Serve App Router and Express independently over a same-origin API | Build, Node and Chrome tests passed.
 - [x] W3 Group routes by audience and isolate UI features, state and data access | Build, Node and Chrome tests passed.
+- [x] W4 Startup synchronization | 26 Node checks passed. Chrome returned 200 for home, a product with loaded artwork, login and admin login. Guest cart redirected to login.

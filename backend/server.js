@@ -24,11 +24,12 @@ async function start() {
     throw Error('Unexpected database')
   const app = require('./src/app')
   const port = Number(env.PORT || 5000)
-  app.listen(port, '127.0.0.1', () =>
+  app.listen(port, '127.0.0.1', () => {
+    process.send?.('ready')
     console.log(
       'FrameFury API ready on ' + port + ' | Razorpay test mode' + (local ? ' | framefury_local' : ''),
-    ),
-  )
+    )
+  })
 }
 start().catch((error) => {
   console.error(

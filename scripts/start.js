@@ -21,24 +21,29 @@ const run = (folder, args) =>
   spawn(process.execPath, args, {
     env,
     cwd: path.join(root, folder),
-    stdio: 'inherit',
+    stdio: folder === 'backend' ? ['inherit', 'inherit', 'inherit', 'ipc'] : 'inherit',
     windowsHide: true,
   })
 const api = run('backend', ['server.js', '--sandbox'])
-const ui = run('frontend', [
-  require.resolve('next/dist/bin/next'),
-  ...(dev ? ['dev', '--webpack'] : ['start']),
-  '-H',
-  '127.0.0.1',
-  '-p',
-  '3000',
-])
+let ui
+api.once('message', (status) => {
+  if (closing || status !== 'ready') return
+  ui = run('frontend', [
+    require.resolve('next/dist/bin/next'),
+    ...(dev ? ['dev', '--webpack'] : ['start']),
+    '-H',
+    '127.0.0.1',
+    '-p',
+    '3000',
+  ])
+  ui.once('exit', stop)
+})
 let closing = false
 function stop(code) {
   if (closing) return
   closing = true
   process.exitCode = code || 0
-  for (const child of [api, ui]) if (child.exitCode === null) child.kill()
+  for (const child of [api, ui]) if (child?.exitCode === null) child.kill()
 }
-for (const child of [api, ui]) child.once('exit', stop)
+api.once('exit', stop)
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop(0))
