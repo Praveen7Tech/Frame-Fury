@@ -332,84 +332,44 @@ body {
 }
 
 .hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: 49% 51%;
-  background: linear-gradient(115deg, #f6f9ff, #e9eef7);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
-  min-height: clamp(475px, 40vw, 730px);
 }
 .car {
-  position: relative;
-  grid-column: 2;
-  grid-row: 1/3;
   animation: arrive 0.55s ease-out;
 }
 .car img {
-  object-fit: cover;
-  object-position: center 16%;
-}
-.hero > .wrap {
-  grid-column: 1;
-  padding-left: max(5vw, calc(50vw - 720px));
-  margin: 0;
+  display: block;
   width: 100%;
-  padding-right: 1rem;
-}
-.hero > .wrap.relative {
-  align-self: center;
-  padding-top: clamp(2rem, 4vw, 5rem);
+  height: auto;
 }
 .hero-controls {
-  align-self: end;
-  padding-bottom: 2rem;
-  max-width: calc(max(5vw, 50vw - 720px) + 19rem);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
 }
-.hero .round {
-  background: white;
+.hero-controls h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(1rem, 2vw, 1.6rem);
+  letter-spacing: -0.04em;
 }
-.hero .btn {
-  border-radius: 8px;
-  min-height: 50px;
-  padding-inline: 1.45rem;
+@media (max-width: 480px) {
+  .hero-controls {
+    gap: 0.4rem;
+  }
+  .hero-controls .btn {
+    padding-inline: 0.7rem;
+    font-size: 0.84rem;
+  }
 }
 .panel {
   box-shadow: 0 4px 16px #13274e06;
 }
 footer {
   background: #f7f9fc;
-}
-@media (max-width: 760px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  .hero > .wrap.relative {
-    grid-row: 1;
-    padding-top: 1.35rem;
-    padding-bottom: 1.6rem;
-  }
-  .hero h1 {
-    font-size: clamp(3rem, 13vw, 5.4rem);
-  }
-  .hero p:not(.kicker) {
-    margin: 1rem 0;
-  }
-  .hero > .wrap {
-    padding-inline: 5vw;
-  }
-  .car {
-    grid-column: 1;
-    grid-row: 2;
-    aspect-ratio: 1.16;
-    width: 100%;
-  }
-  .hero-controls {
-    grid-row: 3;
-    max-width: none;
-    padding-block: 0.65rem;
-  }
 }
 .admin-workspace {
   background: #f6f8fc;
@@ -470,20 +430,6 @@ footer {
     opacity: 0;
     transform: scale(1.025);
   }
-}
-.hero h1 {
-  font-size: clamp(3rem, 6vw, 7rem);
-  text-transform: uppercase;
-  line-height: 0.9;
-  font-style: normal;
-  letter-spacing: -0.065em;
-}
-.hero em {
-  color: var(--color-race);
-}
-.hero p:not(.kicker) {
-  max-width: 33ch;
-  margin: 1.6rem 0;
 }
 .chip,
 .round {

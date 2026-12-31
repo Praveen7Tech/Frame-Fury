@@ -20,7 +20,6 @@ export function Logo() {
 const nav = [
   ['/', 'Home'],
   ['/shoppingPage', 'Gallery'],
-  ['/about', 'About'],
   ['/contactPage', 'Contact'],
 ]
 const management = [

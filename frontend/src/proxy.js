@@ -30,4 +30,4 @@ export async function proxy(request) {
   out.headers.append('set-cookie', session)
   return out
 }
-export const config = { matcher: ['/((?!_next/|uploads/|assets/|backend/|favicon.ico).*)'] }
+export const config = { matcher: ['/((?!_next/|uploads/|assets/|favicon.ico).*)'] }

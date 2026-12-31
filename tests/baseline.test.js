@@ -264,8 +264,8 @@ test('FrameFury Express baseline', async (t) => {
     await guest('/pageNotFound')
     await guest('/admin/pageError')
     await guest('/unknown-route', undefined, 404)
-    await guest('/about', undefined, '/login')
-    assert.match(await shop('/about'), /contactPage/)
+    await guest('/about', undefined, 404)
+    await shop('/api/pages/about', undefined, 404)
     assert.match(await shop('/contactPage'), /Connect with Us/)
   })
 

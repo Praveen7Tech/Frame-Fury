@@ -127,51 +127,42 @@ export function Buy({ id, wished, available = true, wide = false }) {
   )
 }
 const slides = [
-  ['1737784818029-cropped-img-1737784783635-1.png', 'Frame', 'the rush.'],
-  ['1737786901944-cropped-img-1737786879628-1.png', 'Art in', 'motion.'],
-  ['1737787310125-cropped-img-1737787299620-2.png', 'Racing', 'icons.'],
+  ['banner-1.webp', 'Rev up the walls. Yellow supercar with matching framed print.'],
+  ['banner-2.webp', 'The art of motion. White sports car with framed artwork.'],
+  ['banner-3.webp', 'From concept to masterpiece. A framed concept car illustration.'],
 ]
 export function Hero() {
   const [i, set] = useState(0)
-  const [img, line, end] = slides[i]
+  const [img, alt] = slides[i]
+  const step = (delta) => set((current) => (current + delta + slides.length) % slides.length)
   return (
-    <section className="hero" aria-label="Gallery highlights">
+    <section className="hero" aria-label="Gallery highlights" aria-roledescription="carousel">
       <div key={i} className="car">
         <Image
-          fill
+          width={1920}
+          height={719}
           priority={i === 0}
-          sizes="(max-width:760px) 100vw, 50vw"
-          src={'/assets/imgs/gallery/' + img}
-          alt="Framed automotive print in a studio interior"
+          unoptimized
+          src={'/assets/imgs/banner/' + img}
+          alt={alt}
         />
       </div>
-      <div className="wrap relative">
-        <p className="kicker flex items-center gap-3">
-          <span className="w-9 h-px bg-race" />
-          Automotive wall art
-        </p>
-        <h1>
-          {line}
-          <br />
-          <em>{end}</em>
-        </h1>
-        <p className="max-w-sm">Supercars and hypercars, framed for your walls.</p>
-        <Link prefetch={false} href="/shoppingPage" className="btn">
-          Explore gallery <ArrowUpRight size={20} />
-        </Link>
-      </div>
-      <div className="wrap row hero-controls">
-        <span className="font-mono tracking-widest text-xs">
-          0{i + 1} <span className="text-metal">/ 03</span>
-        </span>
-        <div className="flex gap-2">
-          <button aria-label="Previous slide" className="round" onClick={() => set((i + 2) % 3)}>
+      <div className="wrap hero-controls">
+        <h1 className="hidden md:block">Automotive wall art</h1>
+        <div className="flex gap-2 items-center">
+          <button aria-label="Previous slide" className="round" onClick={() => step(-1)}>
             <ChevronLeft />
           </button>
-          <button className="round" aria-label="Next slide" onClick={() => set((i + 1) % 3)}>
+          <span aria-live="polite" aria-atomic="true" className="font-mono text-xs">
+            {i + 1} / {slides.length}
+          </span>
+          <button className="round" aria-label="Next slide" onClick={() => step(1)}>
             <ChevronRight />
           </button>
         </div>
+        <Link prefetch={false} href="/shoppingPage" className="btn">
+          Explore gallery <ArrowUpRight size={18} />
+        </Link>
       </div>
     </section>
   )

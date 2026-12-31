@@ -463,3 +463,4 @@ Use [Next custom server](https://nextjs.org/docs/app/guides/custom-server) with 
 - [x] W2 Serve App Router and Express independently over a same-origin API | Build, Node and Chrome tests passed.
 - [x] W3 Group routes by audience and isolate UI features, state and data access | Build, Node and Chrome tests passed.
 - [x] W4 Startup synchronization | 26 Node checks passed. Chrome returned 200 for home, a product with loaded artwork, login and admin login. Guest cart redirected to login.
+- [x] Restore original carousel banners and retire About and unused EJS assets | Production build, Node tests and Chrome journeys at 390, 820 and 1440 passed.

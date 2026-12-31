@@ -106,6 +106,20 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
             'none',
           )
           await expect(page.getByRole('heading', { name: 'Featured prints' })).toBeVisible()
+          await expect(page.locator('a[href="/about"]')).toHaveCount(0)
+          for (const [control, number] of [
+            ['Next slide', 2],
+            ['Next slide', 3],
+            ['Next slide', 1],
+            ['Previous slide', 3],
+            ['Next slide', 1],
+          ]) {
+            await button(control).click()
+            const banner = page.locator('.car img')
+            await expect(banner).toHaveAttribute('src', '/assets/imgs/banner/banner-' + number + '.webp')
+            await banner.evaluate((img) => img.decode())
+            assert.equal(await banner.evaluate((img) => img.naturalWidth), 1920)
+          }
           await page.goto('/signup')
           await fill({ name: 'Test Driver', email, phone: '9000000001', password, cPassword: password })
           await button('Create account').click()

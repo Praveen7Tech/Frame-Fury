@@ -436,17 +436,6 @@ const contactPage = async (req, res) => {
 }
 
 
-const aboutUs = async (req, res) => {
-    try {
-        const user = req.session.user
-        res.page("about", { user })
-    } catch (error) {
-        console.error("Error in showing about page");
-        res.redirect("/pageNotFound")
-    }
-}
-
-
 module.exports = {
     profile,
     changePassword,
@@ -465,6 +454,5 @@ module.exports = {
     updateAddress,
     deleteAddress,
     profileUpdate,
-    contactPage,
-    aboutUs
+    contactPage
 }
