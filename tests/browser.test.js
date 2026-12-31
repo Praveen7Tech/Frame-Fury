@@ -8,7 +8,7 @@ const { start } = require('./harness')
 const root = path.resolve(__dirname, '..')
 const evidence = path.join(root, 'test-results')
 test('Production App Router browser journeys', { timeout: 200000 }, async (t) => {
-  const { origin, mail, User, Category, Product, uploads, Order } = await start(t)
+  const { origin, mail, User, Category, Product, uploads, Order, Coupen } = await start(t)
   fs.mkdirSync(evidence, { recursive: true })
   const password = 'GarageTest123'
   await User.create({
@@ -43,6 +43,11 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
   const optimized = await fetch(origin + '/_next/image?url=' + sourceUrl + '&w=640&q=75')
   assert.equal(optimized.status, 200)
   assert.match(optimized.headers.get('content-type'), /^image\//)
+  const terms = { offerPrice: 100, minimumPrice: 500, UsageLimit: 4 }
+  await Coupen.create([
+    { ...terms, name: 'DRIVE', expireOn: new Date(Date.now() + 86400000) },
+    { ...terms, name: 'OLD', expireOn: new Date(0) },
+  ])
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true })
   try {
     for (const width of [1440, 820, 390])
@@ -131,6 +136,18 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
           await fill({ email, password })
           await button('Sign in').click()
           await page.waitForURL(origin + '/')
+          await page.goto('/userProfile/coupons')
+          await expect(page.locator('article code')).toHaveText('DRIVE')
+          await expect(page.locator('article time')).toContainText('IST')
+          await expect(page.locator('article')).toContainText('500')
+          await proof('coupons')
+          await button('Copy').click()
+          await expect(button('Copied')).toBeVisible()
+          await link('Expired (1)').click()
+          await expect(page.locator('article code')).toHaveText('OLD')
+          await link('Used (0)').click()
+          await expect(page.getByText('You haven’t redeemed any coupons yet.')).toBeVisible()
+          await page.goto('/')
           const initialDocument = await page.evaluate(() => performance.timeOrigin)
           await link('Explore gallery').click()
           await page.waitForURL('**/shoppingPage')
@@ -173,6 +190,15 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
           })
           await button('Save address').click()
           await expect(page.locator('h1')).toHaveText('Checkout')
+          const offer = page.getByRole('button', { name: /DRIVE/ })
+          await offer.click()
+          await expect(page.getByLabel('Coupon code')).toHaveValue('DRIVE')
+          await button('Apply').click()
+          await expect(button('Remove')).toBeVisible()
+          await button('Remove').click()
+          await offer.click()
+          await button('Apply').click()
+          await expect(button('Remove')).toBeVisible()
           await proof('checkout')
           await button('Place order').click()
           await expect(page.locator('h1')).toHaveText('Order confirmed')
@@ -184,6 +210,7 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
             ['User details', '/userProfile'],
             ['Addresses', '/userProfile/addresses'],
             ['Wallet', '/wallet'],
+            ['My Coupons', '/userProfile/coupons'],
             ['Referrals', '/userProfile/referrals'],
             ['Orders', '/userProfile/orders'],
           ]) {
@@ -197,6 +224,12 @@ test('Production App Router browser journeys', { timeout: 200000 }, async (t) =>
               await expect(page.locator('input[type=email]')).toHaveValue(email)
             if (label === 'Addresses') await expect(link('Edit address')).toBeVisible()
             if (label === 'Wallet') await expect(button('Add funds with Razorpay')).toBeVisible()
+            if (label === 'My Coupons') {
+              await expect(link('Available (0)')).toBeVisible()
+              await link('Used (1)').click()
+              await expect(page.locator('article code')).toHaveText('DRIVE')
+              await expect(button('Copy')).toHaveCount(0)
+            }
             if (label === 'Referrals') {
               await button('Generate referral code').click()
               await expect(button('Copy')).toBeVisible()

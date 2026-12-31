@@ -126,6 +126,7 @@ router.post("/addToWishlist", userAuth, whishListController.addToWishList)
 router.delete("/removeFromWishList", userAuth, whishListController.removeFromWishList)
 
 //coupon management
+router.get("/userProfile/coupons", userAuth, couponController.myCoupons)
 router.post("/verifyCoupon", userAuth, couponController.verifyCoupon)
 
 //wallet

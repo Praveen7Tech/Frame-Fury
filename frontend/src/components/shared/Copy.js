@@ -6,6 +6,8 @@ export default function Copy({ value }) {
     <div className="row">
       <code>{value}</code>
       <button
+        type="button"
+        aria-live="polite"
         className="outlineBtn"
         onClick={async () => {
           try {

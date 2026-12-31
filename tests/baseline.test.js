@@ -256,8 +256,8 @@ test('FrameFury Express baseline', async (t) => {
     assert.ok((await guest('/robots.txt')).includes('Sitemap: http://localhost:0/sitemap.xml'))
     const payload = await guest('/', undefined, 200, { accept: 'application/json' })
     assert.equal(payload.view, 'home')
-    assert.equal((await guest('/api/pages/')).view,'home')
-    await guest('/api/pages/cart',undefined,401)
+    assert.equal((await guest('/api/pages/')).view, 'home')
+    await guest('/api/pages/cart', undefined, 401)
     assert.ok(!JSON.stringify(payload).includes('Blocked Art'))
     assert.match(details, /Other Print/)
     for (const p of [blocked, unlisted]) await guest('/productDetails?id=' + p.id, undefined, '/')
@@ -350,6 +350,47 @@ test('FrameFury Express baseline', async (t) => {
     await shop('/checkOut', undefined, '/cart')
   })
 
+  await t.test(
+    'My Coupons isolates usage, excludes hidden offers and agrees with checkout',
+    async () => {
+      const url = '/api/pages/userProfile/coupons'
+      await browser()(url, undefined, 401)
+      const base = {
+        offerPrice: 100,
+        minimumPrice: 1200,
+        UsageLimit: 1,
+        expireOn: new Date(Date.now() + 86400000),
+      }
+      const another = (await User.findOne({ isAdmin: true }))._id
+      await Coupen.create([
+        { ...base, name: 'OTHER', userId: [another] },
+        { ...base, name: 'MINE', userId: [user._id], UsageLimit: 0 },
+        { ...base, name: 'BOTH', userId: [user._id], expireOn: new Date(0) },
+        { ...base, name: 'PAST', expireOn: new Date(0) },
+        { ...base, name: 'HIDDEN', isList: false },
+        { ...base, name: 'EMPTY', UsageLimit: 0 },
+      ])
+      const { data } = await shop(url)
+      const names = (offers) => offers.map((o) => o.name).sort()
+      assert.deepEqual(names(data.available), ['OTHER', 'SAVE'])
+      assert.deepEqual(names(data.used), ['BOTH', 'MINE'])
+      assert.deepEqual(names(data.expired), ['PAST'])
+      for (const c of Object.values(data).flat()) {
+        assert.deepEqual(Object.keys(c).sort(), [
+          '_id',
+          'expireOn',
+          'minimumPrice',
+          'name',
+          'offerPrice',
+        ])
+      }
+      await shop('/addToCart', line)
+      assert.deepEqual(names((await shop('/api/pages/checkOut')).data.coupon), names(data.available))
+      for (const code of ['OTHER', 'PAST', 'MINE', 'EMPTY'])
+        await shop('/verifyCoupon', { couponCode: code }, 400)
+    },
+  )
+
   await t.test('C03–05 C10–11 • COD, coupon, delivery, order history and cancellation', async () => {
     await shop('/addToCart', line)
     assert.match(await shop('/checkOut'), /SAVE/)
@@ -378,6 +419,9 @@ test('FrameFury Express baseline', async (t) => {
     assert.equal(saved.items[0].productName, product.productName)
     assert.equal((await cart()).items.length, 0)
     assert.equal((await Coupen.findById(coupon.id)).UsageLimit, 2)
+    const redeemed = (await shop('/api/pages/userProfile/coupons')).data
+    assert.equal(redeemed.available.length, 0)
+    assert.equal(redeemed.used[0].name, 'SAVE')
     await shop('/verifyCoupon', preview, 400)
     for (const route of [
       '/orderSuccess?orderId=' + result.orderId,

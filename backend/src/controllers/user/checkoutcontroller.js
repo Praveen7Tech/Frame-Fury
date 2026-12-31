@@ -1,3 +1,4 @@
+const { availableCoupons, availableFilter } = require('../../services/coupons')
 const mongoose = require('mongoose')
 const { randomInt, randomUUID } = require('node:crypto')
 const Order = require('../../models/orderSchema')
@@ -14,12 +15,7 @@ async function checkOutPage(req, res, next) {
     const cart = await lines(userId)
     if (!cart.length) return res.redirect('/cart')
     const addresses = (await Address.findOne({ userId }))?.address || []
-    const coupon = await Coupon.find({
-      isList: true,
-      expireOn: { $gt: new Date() },
-      UsageLimit: { $gt: 0 },
-      userId: { $ne: userId },
-    }).select('-userId')
+    const coupon = await availableCoupons(userId)
     const subTotal = cart.reduce((n, x) => n + x.totalPrice, 0)
     res.page('checkout', { user: req.session.user, cart, addresses, coupon, subTotal, total: subTotal })
   } catch (err) {
@@ -32,10 +28,7 @@ async function redeem(userId, order, session) {
   const result = await Coupon.updateOne(
     {
       name: order.couponCode,
-      isList: true,
-      UsageLimit: { $gt: 0 },
-      expireOn: { $gt: new Date() },
-      userId: { $ne: userId },
+      ...availableFilter(userId),
       offerPrice: order.couponDiscount,
       minimumPrice: { $lte: order.subTotal },
     },

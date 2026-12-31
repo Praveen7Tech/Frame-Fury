@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { UserRound, Package, MapPin, Wallet, Gift } from 'lucide-react'
+import { UserRound, Package, MapPin, Wallet, Gift, TicketPercent } from 'lucide-react'
 const sections = [
   ['/userProfile', 'User details', UserRound],
   ['/userProfile/orders', 'Orders', Package],
   ['/userProfile/addresses', 'Addresses', MapPin],
   ['/wallet', 'Wallet', Wallet],
+  ['/userProfile/coupons', 'My Coupons', TicketPercent],
   ['/userProfile/referrals', 'Referrals', Gift],
 ]
 export default function Account({ page, children }) {
