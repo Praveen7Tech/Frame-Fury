@@ -2,7 +2,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const net = require('node:net')
-const http = require('node:http')
 const { spawn } = require('node:child_process')
 const { once } = require('node:events')
 const { setTimeout: wait } = require('node:timers/promises')
@@ -43,7 +42,11 @@ async function start(t) {
       server.closeAllConnections()
       await new Promise((resolve) => server.close(resolve))
     }
-    await frontend?.close()
+    if (frontend && frontend.exitCode === null) {
+      const closed = once(frontend, 'close')
+      frontend.kill()
+      await closed
+    }
     await mongoose.disconnect()
     if (mongo?.pid && mongo.exitCode === null && !mongo.signalCode) {
       mongo.kill()
@@ -68,7 +71,7 @@ async function start(t) {
     'models',
     'routes',
   ]) {
-    fs.cpSync(path.join(root, "backend/src", file), path.join(tmp, file), { recursive: true })
+    fs.cpSync(path.join(root, 'backend/src', file), path.join(tmp, file), { recursive: true })
   }
   fs.mkdirSync(path.join(uploads, 'resized'), { recursive: true })
   fs.mkdirSync(db)
@@ -78,8 +81,6 @@ async function start(t) {
   Object.assign(process.env, {
     NODE_ENV: 'test',
     SITE_URL: 'http://localhost:0',
-    FRAME_DEV: '0',
-    FRAME_BUILD_DIR: path.join(root,"frontend"),
     PORT: '0',
     MONGODB_URI: uri,
     SESSION_SECRET: randomUUID(),
@@ -177,30 +178,47 @@ async function start(t) {
   }
   // The legacy controllers log OTPs, session data and payment responses.
   for (const level of ['log', 'error', 'warn']) t.mock.method(console, level, () => {})
-  const listen = http.Server.prototype.listen
-  const intercept = t.mock.method(http.Server.prototype, 'listen', function () {
-    server = this
-    return listen.call(this, 0, host)
-  })
-  frontend = require(path.join(tmp, 'app.js'))
-  intercept.mock.restore()
-  if (!server.listening) await once(server, 'listening')
-  await mongoose.connection.asPromise()
+  await mongoose.connect(uri)
+  server = require(path.join(tmp, 'app.js')).listen(0, host)
+  await once(server, 'listening')
   assert.equal(mongoose.connection.name, 'framefury_baseline')
   assert.equal(mongoose.connection.port, port)
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()))
+
+  const api = 'http://' + host + ':' + server.address().port
+  const uiPort = await freePort()
+  const origin = 'http://' + host + ':' + uiPort
+  const env = { NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', API_ORIGIN: api }
+  for (const key of ['Path', 'SystemRoot', 'TEMP', 'TMP', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA'])
+    if (process.env[key]) env[key] = process.env[key]
+  frontend = spawn(
+    process.execPath,
+    [require.resolve('next/dist/bin/next'), 'start', '-H', host, '-p', String(uiPort)],
+    { env, cwd: path.join(root, 'frontend'), windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] },
+  )
+  for (let i = 0; i < 150; i++) {
+    if (frontend.exitCode !== null) throw Error('Next exited before ready')
+    if (
+      await fetch(origin + '/api/csrf')
+        .then((r) => r.ok)
+        .catch(() => false)
+    )
+      break
+    await wait(200)
+  }
+  assert.ok((await fetch(origin + '/api/csrf')).ok)
   return {
     ...mongoose.models,
-    origin: 'http://' + host + ':' + server.address().port,
+    origin,
     mail,
     gateway,
     payments,
     uploads,
-    browser: () => browser('http://' + host + ':' + server.address().port),
+    browser: () => browser(api, origin),
   }
 }
 
-function browser(origin) {
+function browser(api, ui) {
   let cookie = ''
   return async function request(route, data, expected = 200, options = {}) {
     const method = options.method || (data === undefined ? 'GET' : 'POST')
@@ -216,6 +234,14 @@ function browser(origin) {
         body = JSON.stringify(data)
       }
     }
+
+    const render =
+      method === 'GET' &&
+      expected === 200 &&
+      !options.accept &&
+      !/^\/(api\/|auth\/|admin\/filter|robots|sitemap)/.test(route)
+    const origin = render ? ui : api
+    if (render && route === '/admin/') route = '/admin'
     const res = await fetch(origin + route, {
       method,
       headers,
@@ -233,7 +259,10 @@ function browser(origin) {
       assert.equal(res.headers.get('location'), expected, label)
     } else assert.equal(res.status, expected, label)
     const type = res.headers.get('content-type') || ''
-    if (type.includes('application/json')) return JSON.parse(bytes)
+    if (type.includes('application/json')) {
+      const value = JSON.parse(bytes)
+      return method === 'POST' && value.view ? bytes.toString() : value
+    }
     if (type.startsWith('application/')) return bytes
     return bytes.toString()
   }

@@ -27,6 +27,18 @@ router.post("/search", userAuth, userController.SearchProducts)
 //sort by alphabetic order
 router.get("/filterByName", userAuth, userController.filterByName)
 
+// Refreshing a verification page must not issue another email or grant.
+function step(field,purpose,view,restart) {
+ return (req,res)=>{
+ const state=req.session[field]
+ if(state?.purpose!==purpose||state.expires<=Date.now())return res.redirect(restart)
+ return res.page(view)
+ }
+}
+router.get('/forgotPassword',step('challenge','reset','forgotPass-otpVerify','/forgot-password'))
+router.get('/verify-pass-otp',userAuth,step('challenge','change','verify-pass-otp','/changePassword'))
+router.get('/updatePassword',userAuth,step('grant','change','new-password','/changePassword'))
+
 //signup
 router.get("/signup", userController.loadSignup)
 router.post("/signup", userController.signup)

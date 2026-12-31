@@ -1,23 +1,23 @@
 const express = require('express')
-const path = require('path')
-const dotenv = require('dotenv')
 const { MongoStore } = require('connect-mongo')
 const session = require('express-session')
 const passport = require('./config/passport')
-dotenv.config()
-const db = require('./config/db')
 const userRoter = require('./routes/userRouter')
 const adminRouter = require('./routes/adminRouter')
-
-db()
 
 const app = express()
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1)
+else
+  app.use((req, res, next) => {
+    delete req.headers['x-forwarded-for']
+    next()
+  })
 app.use(
   session({
+    name: process.env.SESSION_NAME || 'connect.sid',
     store: MongoStore.create({
       clientPromise: require('mongoose')
         .connection.asPromise()
@@ -41,9 +41,7 @@ require('./middlewares/security')(app)
 app.use(passport.initialize())
 app.use(passport.session())
 
-app.use(express.static(path.resolve('public')))
-
-app.use(express.static(path.resolve('frontend/public')))
+app.use('/uploads/re-image', express.static(require('./config/uploads'), { fallthrough: false }))
 const pages = require('./services/pages')
 pages.install(app)
 app.use('/api/pages/admin', adminRouter)
@@ -58,9 +56,4 @@ app.use((err, req, res, next) => {
     process.stderr.write(String(err.name) + ' ' + String(err.message).slice(0, 160) + '\n')
   res.status(err.status || 500).json({ success: false, message: 'Unable to complete this request' })
 })
-module.exports = pages.frontend
-const PORT = process.env.PORT
-app.listen(PORT, () => {
-  console.log(`User : http://localhost:${PORT}`)
-  console.log(`admin : http://localhost:${PORT}/admin/login`)
-})
+module.exports = app

@@ -11,7 +11,7 @@ import { Heart, ShoppingBag, ArrowUpRight, ChevronLeft, ChevronRight } from 'luc
 export async function request(path, data = {}, method = 'POST') {
   const { token } = await (await fetch('/api/csrf', { cache: 'no-store' })).json()
   const multipart = data instanceof FormData
-  const response = await fetch(path, {
+  const response = await fetch('/api' + path, {
     method,
     headers: {
       Accept: 'application/json',

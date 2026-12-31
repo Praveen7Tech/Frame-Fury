@@ -4,11 +4,11 @@ const Address = require("../../models/addressSchema");
 const Order = require("../../models/orderSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
-const nodemailer = require("nodemailer");
-const dotenv = require("dotenv");
+const nodemailer = require('../../services/mail');
+
 const bcrypt = require("bcrypt");
 const session = require("express-session")
-dotenv.config()
+
 
 
 const profile = async (req, res) => {

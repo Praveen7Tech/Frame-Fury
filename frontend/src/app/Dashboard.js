@@ -27,7 +27,7 @@ export default function Dashboard({ page }) {
     [error, fail] = useState('')
   async function change(e) {
     try {
-      const r = await fetch('/admin/filterData?filterValue=' + e.target.value)
+      const r = await fetch('/api/admin/filterData?filterValue=' + e.target.value)
       if (!r.ok) throw Error()
       set(await r.json())
       fail('')

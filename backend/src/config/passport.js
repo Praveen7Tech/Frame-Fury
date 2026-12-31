@@ -1,5 +1,5 @@
-const dotenv = require("dotenv");
-dotenv.config();
+
+
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const User = require("../models/userSchema");
@@ -11,7 +11,7 @@ passport.use(
       state: true,
       clientID: process.env.GOOGLE_CLIEND_ID,
       clientSecret: process.env.GOOGLE_CLIEND_SECRET,
-      callbackURL: process.env.NODE_ENV ==='production' ? process.env.GOOGLE_AUTH_CALLBACK_URL:"/auth/google/callback",
+      callbackURL: process.env.GOOGLE_AUTH_CALLBACK_URL,
     },
     async (accessToken, refreshToken, profile, done) => {
       try {

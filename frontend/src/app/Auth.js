@@ -30,7 +30,8 @@ const labels = {
   newPass: 'New password',
   confirmPass: 'Confirm password',
 }
-export default function Auth({ view, csrf, message }) {
+export default function Auth({ view: initial, csrf, message }) {
+  const [view, go] = useState(initial)
   const [title, path, fields, resend] = forms[view],
     login = view === 'login',
     signup = view === 'signup'
@@ -53,11 +54,16 @@ export default function Auth({ view, csrf, message }) {
       notify('Passwords do not match')
       return
     }
-    if (!['admin-login', 'verify-otp', 'forgotPass-otpVerify'].includes(view)) return
     e.preventDefault()
     wait(true)
     try {
       const result = await request(path, data)
+      if (result.view && Object.hasOwn(forms, result.view)) {
+        go(result.view)
+        notify(result.data.message)
+        wait(false)
+        return
+      }
       location.assign(result.redirectUrl || '/admin')
     } catch (error) {
       notify(error.message)
@@ -76,7 +82,7 @@ export default function Auth({ view, csrf, message }) {
             {String(seconds % 60).padStart(2, '0')}
           </p>
         )}
-        <form method="post" action={path} onSubmit={submit} className="stack">
+        <form key={view} method="post" action={path} onSubmit={submit} className="stack">
           <input type="hidden" name="_csrf" value={csrf} />
           {fields.split(' ').map((name) => {
             const password = /pass/i.test(name)

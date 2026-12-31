@@ -47,7 +47,7 @@ const addProducts = async (req, res) => {
                 for (let i = 0; i < req.files.length; i++) {
                     const originalImagePath = req.files[i].path;
 
-                    const resizedImagePath = path.join("public", "uploads", "re-image", req.files[i].filename);
+                    const resizedImagePath = path.join(require('../../config/uploads'), req.files[i].filename);
                     await sharp(originalImagePath).resize({ width: 440, height: 440 }).toFile(resizedImagePath);
                     images.push(req.files[i].filename);
                 }
@@ -216,7 +216,7 @@ const deleteImage = async (req, res) => {
         if (typeof imageNameToServer !== 'string' || !/^[\w .()-]+\.(png|jpeg|jpg|webp)$/i.test(imageNameToServer)) return res.sendStatus(400)
         const removed = await Product.updateOne({_id:productIdToServer, productImage:imageNameToServer}, {$pull:{productImage:imageNameToServer}})
         if(!removed.modifiedCount) return res.sendStatus(404)
-        for(const folder of ['', 'resized']) await fs.promises.rm(path.join('public/uploads/re-image',folder,imageNameToServer),{force:true})
+        for(const folder of ['', 'resized']) await fs.promises.rm(path.join(require('../../config/uploads'),folder,imageNameToServer),{force:true})
         res.send({status:true})
     } catch (error) {
         console.error("Error in deleteImage:");

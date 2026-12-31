@@ -3,7 +3,7 @@ const sharp = require('sharp')
 const path = require('node:path')
 const fs = require('node:fs/promises')
 const { randomUUID } = require('node:crypto')
-const directory = path.resolve('public/uploads/re-image')
+const directory = require('../config/uploads')
 const parse = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024, files: 4, fields: 20 },

@@ -1,11 +1,14 @@
 import Profile from '../Profile'
-import { current, Screen, generateMetadata } from '../route-data'
-export { generateMetadata }
+import { pageData, Screen, metadata } from '../route-data'
+const load = (props) => pageData('/addAddress', props)
+export async function generateMetadata(props) {
+  return metadata(await load(props))
+}
 export const dynamic = 'force-dynamic'
-export default function Page() {
-  const page = current()
+export default async function Page(props) {
+  const page = await load(props)
   return (
-    <Screen>
+    <Screen page={page}>
       <Profile page={page} />
     </Screen>
   )

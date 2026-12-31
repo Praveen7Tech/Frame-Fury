@@ -211,7 +211,7 @@ test('FrameFury Express baseline', async (t) => {
 
   await t.test('U14 • recovery and authenticated password change with captured email', async () => {
     const guest = browser()
-    assert.match(await guest('/forgotPassword', { email: buyer.email }), /forgotPassword-otpVerify/)
+    assert.match(await guest('/forgotPassword', { email: buyer.email }), /forgotPass-otpVerify/)
     assert.equal((await guest('/forgotPassword-otpVerify', { otp: 'wrong' })).success, false)
     await guest('/reset-password', { newPass: 'Invalid123', confirmPass: 'Invalid123' }, 403)
     await guest('/resend-forgot-otp', {})
@@ -225,7 +225,7 @@ test('FrameFury Express baseline', async (t) => {
     assert.match(await guest('/login', buyer), /Incorrect password/)
     await guest('/login', { ...buyer, password: newPass }, '/')
     assert.match(await guest('/changePassword', { email: buyer.email }), /verify-pass-otp/)
-    assert.match(await guest('/verify-pass-otp', { otp: otp() }), /updatePassword/)
+    assert.match(await guest('/verify-pass-otp', { otp: otp() }), /new-password/)
     await guest(
       '/updatePassword',
       { newPass: buyer.password, confirmPass: buyer.password },

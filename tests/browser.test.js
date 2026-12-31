@@ -10,9 +10,6 @@ const evidence = path.join(root, 'test-results')
 test('Production App Router browser journeys', { timeout: 200000 }, async (t) => {
   const { origin, mail, User, Category, Product, uploads, Order } = await start(t)
   fs.mkdirSync(evidence, { recursive: true })
-  fs.cpSync(path.join(root, 'frontend/public/assets/imgs'), path.resolve('public/assets/imgs'), {
-    recursive: true,
-  })
   const password = 'GarageTest123'
   await User.create({
     name: 'Manager',

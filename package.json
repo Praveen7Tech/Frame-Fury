@@ -11,10 +11,10 @@
     "shared"
   ],
   "scripts": {
-    "start": "node backend/src/app.js",
+    "start": "node scripts/start.js",
     "build": "npm run build --workspace frontend",
     "test": "node --test --test-reporter=spec tests/unit.test.js tests/baseline.test.js",
-    "dev": "node dev.js",
+    "dev": "node scripts/start.js --dev",
     "test:e2e": "node --test --test-reporter=spec tests/browser.test.js"
   },
   "devDependencies": {

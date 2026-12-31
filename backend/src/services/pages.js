@@ -1,17 +1,4 @@
-const next = require('next')
 const { randomBytes } = require('node:crypto')
-const { AsyncLocalStorage } = require('node:async_hooks')
-// One store shared across the Express and Next module graphs. Each request gets its own value.
-const store = (globalThis.frameFuryPages ??= new AsyncLocalStorage())
-const frontend = next({
-  dev: process.env.FRAME_DEV === '1',
-  dir: process.env.FRAME_BUILD_DIR || require('path').resolve('frontend'),
-  webpack: true,
-})
-let ready
-function prepare() {
-  return (ready ||= frontend.prepare())
-}
 const privateFields = new Set([
   'password',
   'hash',
@@ -49,13 +36,6 @@ function install(app) {
           '</urlset>',
       )
   })
-  app.use((req, res, nextRoute) => {
-    if (req.path.startsWith('/_next/'))
-      return prepare()
-        .then(() => frontend.getRequestHandler()(req, res))
-        .catch(nextRoute)
-    nextRoute()
-  })
   app.use('/api/pages', (req, res, next) => {
     if (req.path.startsWith('/auth/')) return res.sendStatus(404)
     if (req.method !== 'GET') return res.sendStatus(405)
@@ -81,20 +61,8 @@ function install(app) {
           wishListCount: req.session.wishListCount || 0,
           data: safeData(data),
         }
-        if (req.get('accept')?.includes('application/json')) return res.json(page)
         page.csrf = req.session.csrf ||= randomBytes(32).toString('hex')
-        await prepare()
-        // Keep the actual route and RSC navigation headers intact. Express has already
-        // processed any HTML form POST and authorized the resulting page.
-        if (req.method === 'POST') req.method = 'GET'
-        const route = req.route?.path
-        const path = route
-          ? req.baseUrl + route.replace(':orderId', () => encodeURIComponent(req.params.orderId))
-          : '/pageNotFound'
-        req.url =
-          (path.replace(/\/$/, '') || '/') +
-          (req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '')
-        await store.run(page, () => frontend.getRequestHandler()(req, res))
+        return res.json(page)
       } catch (err) {
         nextRoute(err)
       }
@@ -102,4 +70,4 @@ function install(app) {
     nextRoute()
   })
 }
-module.exports = { install, frontend }
+module.exports = { install }

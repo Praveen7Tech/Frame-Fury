@@ -7,11 +7,11 @@ const Wallet = require("../../models/walletSchema");
 const Cart = require("../../models/cartSchema")
 const STATUS_CODE = require("../../constants/statuscode");
 const MESSAGES = require("../../constants/messages");
-const dotenv = require("dotenv")
-dotenv.config();
-const nodemailer = require("nodemailer");
+
+
+const nodemailer = require('../../services/mail');
 const bcrypt = require("bcrypt");
-const { search } = require("../../routes/userRouter");
+
 
 const pageNotFound = async (req, res) => {
     try {
